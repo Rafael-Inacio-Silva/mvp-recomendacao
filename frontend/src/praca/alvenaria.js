@@ -69,3 +69,66 @@ export function caixaEmMetros(x, y, z, ladrilho) {
   })
   return medir(geometria, ladrilho)
 }
+
+// Arco recortado em lóbulos, com uma ponta no alto, usado no restaurante indiano
+export const alturaDoArcoRecortado = (meia) => meia * 1.31
+
+export function pontosRecortados(centro, meia, arranque) {
+  return Array.from({ length: 141 }, (_, i) => {
+    const angulo = Math.PI - (Math.PI * i) / 140
+    const raio = meia * (1 + 0.09 * Math.abs(Math.sin(angulo * 5)))
+    const ponta = meia * 0.22 * Math.max(0, 1 - Math.abs(Math.cos(angulo)) * 2.2) ** 1.6
+    return [centro + Math.cos(angulo) * raio, arranque + Math.sin(angulo) * raio + ponta]
+  })
+}
+
+function tracarRecortado(caminho, centro, meia, base, arranque) {
+  caminho.moveTo(centro - meia, base)
+  pontosRecortados(centro, meia, arranque).forEach(([x, y]) => caminho.lineTo(x, y))
+  caminho.lineTo(centro + meia, base)
+  return caminho
+}
+
+export const formaRecortada = (centro, meia, base, arranque) =>
+  tracarRecortado(new Shape(), centro, meia, base, arranque)
+
+export const furoRecortado = (centro, meia, base, arranque) =>
+  tracarRecortado(new Path(), centro, meia, base, arranque)
+
+export function molduraRecortada(centro, meia, base, arranque, largura, fechada) {
+  const fora = meia + largura
+  if (fechada) {
+    const forma = formaRecortada(centro, fora, base - largura, arranque)
+    forma.holes = [furoRecortado(centro, meia, base, arranque)]
+    return forma
+  }
+  const forma = formaRecortada(centro, fora, base, arranque)
+  forma.lineTo(centro + meia, base)
+  pontosRecortados(centro, meia, arranque)
+    .reverse()
+    .forEach(([x, y]) => forma.lineTo(x, y))
+  forma.lineTo(centro - meia, base)
+  return forma
+}
+
+// Parede da frente com uma abertura que chega ao chão e outros vãos recortados
+export function paredeComVaos(largura, altura, porta, vaos) {
+  const meia = largura / 2
+  const forma = new Shape()
+  forma.moveTo(-meia, 0)
+  porta(forma)
+  forma.lineTo(meia, 0)
+  forma.lineTo(meia, altura)
+  forma.lineTo(-meia, altura)
+  forma.holes = vaos
+  return forma
+}
+
+export function retangulo(esquerda, direita, base, topo, caminho = new Path()) {
+  caminho.moveTo(esquerda, base)
+  caminho.lineTo(esquerda, topo)
+  caminho.lineTo(direita, topo)
+  caminho.lineTo(direita, base)
+  caminho.lineTo(esquerda, base)
+  return caminho
+}

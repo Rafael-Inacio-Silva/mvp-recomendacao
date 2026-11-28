@@ -4,7 +4,6 @@ import {
   CubicBezierCurve3,
   CurvePath,
   DoubleSide,
-  EquirectangularReflectionMapping,
   LineCurve3,
   QuadraticBezierCurve3,
   Shape,
@@ -17,13 +16,20 @@ import { caixaEmMetros, formaEmArco, furoEmArco, molduraEmArco, placaExtrudada }
 import { FACHADA } from './layout'
 import Letreiro from './Letreiro'
 import Moeda from './Moeda'
+import {
+  Caixa,
+  FRENTE,
+  FUNDO,
+  PAREDE,
+  PortaAberta,
+  useDescarte,
+  useReflexoDoCeu,
+  Vidro,
+} from './pecas'
 import { useTexturaRepetida } from './texturas'
 import { Arandela, Beirada, Cacto, Floreira, PapelPicado, Pimentas, Vaso } from './MexicanoEnfeites'
 
-const { largura: LARGURA, altura: ALTURA, profundidade } = FACHADA
-const FRENTE = profundidade / 2
-const PAREDE = 0.35
-const FUNDO = -2.1
+const { largura: LARGURA, altura: ALTURA } = FACHADA
 const PORTA = { meia: 1.3, arranque: 2.35 }
 const JANELA = { centros: [-4.1, 4.1], meia: 1.35, base: 0.95, arranque: 2.35 }
 const FORRO = 4.1
@@ -93,31 +99,8 @@ function useGeometrias() {
       larguraDoRodape: rodape,
     }
   }, [])
-  useEffect(() => () => Object.values(geometrias).forEach((g) => g.dispose?.()), [geometrias])
+  useDescarte(geometrias)
   return geometrias
-}
-
-function Caixa({ posicao, tamanho, cor, giro, brilho = 0 }) {
-  return (
-    <mesh position={posicao} rotation={giro} castShadow receiveShadow>
-      <boxGeometry args={tamanho} />
-      <meshStandardMaterial color={cor} emissive={cor} emissiveIntensity={brilho} />
-    </mesh>
-  )
-}
-
-// Vidro quase transparente que reflete o céu
-function useReflexoDoCeu() {
-  const original = useLoader(TextureLoader, '/texturas/ceu.webp')
-  const reflexo = useMemo(() => {
-    const copia = original.clone()
-    copia.mapping = EquirectangularReflectionMapping
-    copia.colorSpace = SRGBColorSpace
-    copia.needsUpdate = true
-    return copia
-  }, [original])
-  useEffect(() => () => reflexo.dispose(), [reflexo])
-  return reflexo
 }
 
 function Janela({ x, geometrias, reflexo }) {
@@ -127,9 +110,7 @@ function Janela({ x, geometrias, reflexo }) {
       <mesh geometry={geometrias.molduraDaJanela} position={[0, 0, FRENTE - 0.02]} castShadow>
         <meshStandardMaterial color={CREME} roughness={0.85} />
       </mesh>
-      <mesh geometry={geometrias.vidro} position={[0, 0, FRENTE - 0.2]}>
-        <meshBasicMaterial envMap={reflexo} transparent opacity={0.16} depthWrite={false} />
-      </mesh>
+      <Vidro reflexo={reflexo} geometria={geometrias.vidro} posicao={[0, 0, FRENTE - 0.2]} />
       {/* Caixilhos de madeira */}
       <Caixa
         posicao={[0, (JANELA.base + apice) / 2, FRENTE - 0.17]}
@@ -172,35 +153,6 @@ function Janela({ x, geometrias, reflexo }) {
       ))}
     </group>
   )
-}
-
-// Folhas da porta abertas para dentro; a imagem é espelhada na direita
-function Porta({ textura }) {
-  const folha = PORTA.meia - 0.04
-  return [-1, 1].map((lado) => (
-    <group
-      key={lado}
-      position={[lado * (PORTA.meia - 0.02), 0, FRENTE - PAREDE + 0.04]}
-      rotation={[0, -lado * 1.15, 0]}
-    >
-      <group position={[(-lado * folha) / 2, PORTA.arranque / 2, 0]} scale={[-lado, 1, 1]}>
-        <mesh castShadow>
-          <boxGeometry args={[folha, PORTA.arranque, 0.09]} />
-          <meshStandardMaterial color={MADEIRA} />
-        </mesh>
-        {[1, -1].map((face) => (
-          <mesh
-            key={face}
-            position={[0, 0, face * 0.047]}
-            rotation={[0, face === 1 ? 0 : Math.PI, 0]}
-          >
-            <planeGeometry args={[folha, PORTA.arranque]} />
-            <meshStandardMaterial {...textura} roughness={0.7} metalness={0} />
-          </mesh>
-        ))}
-      </group>
-    </group>
-  ))
 }
 
 // Mesa posta perto de cada janela, para dar profundidade
@@ -449,7 +401,7 @@ export default function Mexicano({ fachada, placa }) {
         tamanho={[PORTA.meia * 2, 0.14, 0.14]}
         cor={MADEIRA}
       />
-      <Porta textura={porta} />
+      <PortaAberta textura={porta} meia={PORTA.meia} altura={PORTA.arranque} cor={MADEIRA} />
       <Caixa posicao={[0, 0.06, FRENTE + 0.45]} tamanho={[3.3, 0.12, 0.9]} cor="#c8a98a" />
 
       {JANELA.centros.map((x) => (

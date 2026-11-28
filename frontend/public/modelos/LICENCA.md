@@ -84,3 +84,20 @@ Imagens próprias do projeto, no formato webp, em `frontend/public/texturas/`. O
 | `mexicano/interior.webp` | parede do fundo, vista pela porta e pelas janelas (laterais espelhadas para cobrir a largura) |
 
 Os arquivos `-relevo.webp` são mapas normais calculados a partir das cores.
+
+## Restaurante indiano, shopping e Clube Garfo Certo
+
+Imagens próprias do projeto, no formato webp, em `frontend/public/texturas/`. As construções são montadas no código (`Indiano.jsx`, `Shopping.jsx` e `Clube.jsx`), com as peças comuns em `pecas.jsx`. Marcas, nomes e emblema são fictícios.
+
+| Arquivo | Uso na praça |
+|---|---|
+| `indiano/parede.webp`, `indiano/friso.webp` | arenito, cornija, barrado e molduras |
+| `indiano/trelica.webp` | recorte das treliças (branco é pedra) |
+| `indiano/porta.webp`, `indiano/interior.webp` | folhas da porta e parede do fundo |
+| `shopping/parede.webp` | revestimento de pedra |
+| `shopping/interior.webp`, `shopping/vitrine.webp` | átrio de dois andares e vitrines |
+| `clube/parede.webp`, `clube/porta.webp` | lambris e folhas da porta |
+| `clube/interior.webp`, `clube/cupom.webp` | parede do fundo e cupons pendurados |
+
+Os arquivos `-relevo.webp` são mapas normais calculados a partir das cores.
+

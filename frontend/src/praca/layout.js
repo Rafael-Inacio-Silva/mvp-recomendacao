@@ -14,7 +14,7 @@ export const FACHADAS = [
     subtitulo: 'Cozinha mexicana',
     eixo: [0, -1],
     giro: 0,
-    cores: { parede: '#c8643c', detalhe: '#7d3220', toldo: '#2f6b4f', faixa: '#fff3df' },
+    cores: { detalhe: '#7d3220', faixa: '#fff3df' },
   },
   {
     id: 'indiano',
@@ -22,7 +22,7 @@ export const FACHADAS = [
     subtitulo: 'Cozinha indiana',
     eixo: [1, 0],
     giro: -Math.PI / 2,
-    cores: { parede: '#e0a02e', detalhe: '#7a3b5e', toldo: '#a8322d', faixa: '#fff3df' },
+    cores: { detalhe: '#7a3b5e', faixa: '#fff3df' },
   },
   {
     id: 'shopping',
@@ -30,7 +30,7 @@ export const FACHADAS = [
     subtitulo: 'Mais restaurantes para você',
     eixo: [0, 1],
     giro: Math.PI,
-    cores: { parede: '#aeb8bd', detalhe: '#3d4a52', toldo: '#4f7f95', faixa: '#f4f7f8' },
+    cores: { detalhe: '#3d4a52', faixa: '#f4f7f8' },
   },
   {
     id: 'clube',
@@ -38,7 +38,7 @@ export const FACHADAS = [
     subtitulo: 'Cupons',
     eixo: [-1, 0],
     giro: Math.PI / 2,
-    cores: { parede: '#2f5c42', detalhe: '#193c29', toldo: '#afbb42', faixa: '#f4f1de' },
+    cores: { detalhe: '#193c29', faixa: '#f4f1de' },
   },
 ]
 

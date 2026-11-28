@@ -8,8 +8,8 @@ Do repositório [KenneyNL/Starter-Kit-City-Builder](https://github.com/KenneyNL/
 
 | Arquivo | Uso na praça |
 |---|---|
-| `pavement-fountain.glb` | fonte no centro |
-| `Textures/colormap.png` | cores da fonte |
+| `pavement-fountain.glb` | base e bacia da fonte no centro |
+| `Textures/colormap.png` | paleta que o modelo referencia; a praça aplica as texturas próprias por cima |
 
 ## Quaternius
 
@@ -41,3 +41,13 @@ Própria do projeto, em 1K, no formato webp, na pasta `frontend/public/texturas/
 |---|---|
 | `gramado.webp` | cor do gramado de fora e dos canteiros, repetida a cada 2 m |
 | `gramado-relevo.webp` | mapa normal, calculado a partir da cor |
+
+## Texturas da fonte
+
+Próprias do projeto, em 1K, no formato webp, na pasta `frontend/public/texturas/`. As coordenadas de textura da base e da bacia são calculadas no código (`Fonte.jsx`), sem alterar o arquivo do modelo. A água, os jatos e o bico são feitos no código, no lugar do bloco central do modelo.
+
+| Arquivo | Uso na praça |
+|---|---|
+| `pedra.webp` | base e bacia da fonte, repetida a cada 1 m |
+| `anel.webp` | calçamento do anel em volta da fonte, repetido a cada 2 m |
+| `pedra-relevo.webp`, `anel-relevo.webp` | mapas normais, calculados a partir das cores |

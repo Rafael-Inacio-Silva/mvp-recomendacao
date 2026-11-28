@@ -1,28 +1,16 @@
-import React, { useEffect, useMemo } from 'react'
-import { useLoader } from '@react-three/fiber'
+import React, { useEffect } from 'react'
 import { RepeatWrapping } from 'three'
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { BANCO, BANCOS, FONTE, MESAS, POSTES } from './layout'
+import { BANCO, BANCOS, MESAS, POSTES } from './layout'
 import Arvores from './Arvores'
 import MaterialDoGramado from './Gramado'
 import { useTextura } from './textura'
+import { useTexturaRepetida } from './texturas'
+import Fonte from './Fonte'
 
-// Modelos CC0 da Kenney (ver public/modelos/LICENCA.md)
-const FONTE_MODELO = '/modelos/pavement-fountain.glb'
-
-function Modelo({ url, posicao, escala, giro = 0 }) {
-  const { scene } = useLoader(GLTFLoader, url)
-  const copia = useMemo(() => {
-    const nova = scene.clone()
-    nova.traverse((parte) => {
-      if (parte.isMesh) {
-        parte.castShadow = true
-        parte.receiveShadow = true
-      }
-    })
-    return nova
-  }, [scene])
-  return <primitive object={copia} position={posicao} scale={escala} rotation={[0, giro, 0]} />
+// Calçamento do anel: o diâmetro de 8,4 m recebe uma repetição a cada 2 m
+function CalcamentoDoAnel() {
+  const textura = useTexturaRepetida('anel', 4.2)
+  return <meshStandardMaterial {...textura} metalness={0} roughness={1} />
 }
 
 function Piso() {
@@ -59,7 +47,7 @@ function Piso() {
       {/* Anel de pedra em volta da fonte */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0]} receiveShadow>
         <ringGeometry args={[3.3, 4.2, 24]} />
-        <meshStandardMaterial color="#a8765a" flatShading />
+        <CalcamentoDoAnel />
       </mesh>
     </>
   )
@@ -143,7 +131,7 @@ export default function Cenario() {
   return (
     <>
       <Piso />
-      <Modelo url={FONTE_MODELO} posicao={[0, 0.02, 0]} escala={FONTE.escala} />
+      <Fonte />
       <Arvores />
       {POSTES.map(([x, z]) => (
         <Poste key={x + ',' + z} x={x} z={z} />

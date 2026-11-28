@@ -107,13 +107,15 @@ mvp-recomendacao/
 │   ├── recomendacao.py          # lojas, cardápio e sugestões
 │   ├── chat.py                  # validação das mensagens e conversas em memória
 │   ├── praca.py                 # bairros, lojas da praça, clientes de exemplo e recomendações
+│   ├── cupons.py                # cupons do Clube Garfo Certo (lista ainda vazia)
 │   └── erros.py                 # erros dos serviços, com código e texto
 ├── api.py                       # controller: rotas da API em FastAPI
 ├── frontend/                    # site em React e Vite
 │   ├── public/imagens/          # capas das lojas e foto de cada produto
+│   ├── public/modelos/          # modelos 3D CC0 da praça, com a origem em LICENCA.md
 │   └── src/
 │       ├── main.jsx             # rotas pelo endereço (#/<loja>/<página>)
-│       ├── garfo/               # busca de restaurantes antiga, a ser substituída pela praça virtual
+│       ├── praca/               # praça virtual em 3D: cena, movimento, colisão e painéis
 │       ├── Entrada.jsx          # escolha direta da loja (#/lojas)
 │       ├── Restaurante.jsx      # topo, carrinho e páginas de uma loja
 │       ├── Cardapio.jsx         # cardápio com categorias, busca e resumo do pedido
@@ -210,10 +212,11 @@ O controller não acessa os dados diretamente, e os serviços não conhecem HTTP
 | `POST /api/lojas/{loja}/chat` | recebe `{"conversa_id": ..., "mensagem": ...}` e devolve a resposta do assistente, os analistas consultados, a etapa e se a conversa começou nessa mensagem (`nova_conversa`) |
 | `DELETE /api/lojas/{loja}/chat/{conversa_id}` | apaga o histórico da conversa, quando o cliente reinicia o chat |
 | `GET /api/praca/bairros` | os 11 bairros, com os restaurantes de cada um e os pedidos feitos neles |
-| `GET /api/praca/lojas` | as fachadas visitáveis: `id_restaurante` na base, identificador da loja e caminho do cardápio |
+| `GET /api/praca/lojas` | as fachadas visitáveis: `id_restaurante` na base, identificador da loja, nota média (nula sem avaliação), nota ponderada e caminho do cardápio |
 | `GET /api/praca/clientes-exemplo` | clientes para testar: fiel, explorador, clientes das duas lojas e visitante |
 | `GET /api/praca/clientes/{id_cliente}` | resumo do cliente e restaurantes do histórico, com os pedidos distintos em cada um |
 | `POST /api/praca/recomendacoes` | recebe `{"id_cliente": ..., "bairro": ...}`, valida (RN-P07) e devolve os grupos ordenados, cada restaurante com nota média, nota ponderada, pontos e motivo, além do cálculo e das limitações |
+| `GET /api/cupons` | cupons do Clube Garfo Certo; por enquanto devolve a lista vazia (`{"ok": true, "cupons": []}`) |
 
 Todo erro volta no mesmo formato, com o campo, o código e um texto explicativo:
 

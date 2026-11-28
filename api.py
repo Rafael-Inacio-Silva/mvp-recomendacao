@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
-from servicos import praca, recomendacao
+from servicos import cupons, praca, recomendacao
 from servicos.chat import ServicoChat
 from servicos.erros import EntradaInvalida, ErroDoServico, Indisponivel, NaoEncontrado, erro
 
@@ -130,6 +130,14 @@ def cliente(id_cliente: str):
 @app.post("/api/praca/recomendacoes")
 def recomendacoes_da_praca(corpo: Any = Body(None)):
     return praca.recomendar_na_praca(ler_corpo(corpo))
+
+
+# ---------------------------------------------------------------- Clube Garfo Certo
+
+
+@app.get("/api/cupons")
+def listar_cupons():
+    return cupons.listar_cupons()
 
 
 if __name__ == "__main__":

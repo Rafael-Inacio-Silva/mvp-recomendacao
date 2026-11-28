@@ -188,6 +188,9 @@ def test_lojas_da_praca_e_erros(cliente_http):
     lojas = cliente_http.get("/api/praca/lojas").json()
     assert {loja["loja"] for loja in lojas} == {"mexicano", "indiano"}
     assert all(loja["cardapio"] == f"/api/lojas/{loja['loja']}/cardapio" for loja in lojas)
+    # Sem avaliação, a nota média vem nula e a ponderada usa a nota de referência
+    assert all(loja["nota_media"] is None or 0 < loja["nota_media"] <= 5 for loja in lojas)
+    assert all(0 < loja["nota_ponderada"] <= 5 for loja in lojas)
     assert len(cliente_http.get("/api/praca/bairros").json()) == 11
 
     assert cliente_http.post("/api/praca/recomendacoes", json={"id_cliente": 999999999}).status_code == 404

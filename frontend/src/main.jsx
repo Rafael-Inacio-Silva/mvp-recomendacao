@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react'
+import React, { Suspense, lazy, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import '@fontsource/dm-serif-text'
 import '@fontsource-variable/dm-sans'
@@ -7,13 +7,15 @@ import { casas } from './casas'
 import { useConsulta } from './useConsulta'
 import Entrada from './Entrada'
 import Restaurante from './Restaurante'
-import BuscaRestaurantes from './garfo/BuscaRestaurantes'
+
+// A praça carrega à parte, para as lojas não baixarem o Three.js
+const Praca = lazy(() => import('./praca/Praca'))
 
 const PAGINAS = ['cardapio', 'pedido', 'chat']
 
 function tituloDaAba(loja, pagina, id) {
   if (!loja)
-    return id === 'lojas' ? 'PratoTech · Escolha sua cozinha' : 'Garfo Certo · Onde pedir hoje?'
+    return id === 'lojas' ? 'PratoTech · Escolha sua cozinha' : 'Garfo Certo · Praça virtual'
   const nomes = { cardapio: 'Cardápio', pedido: 'Meu pedido', chat: loja.atendente }
   return nomes[pagina] + ' · ' + casas[loja.loja].nome
 }
@@ -45,12 +47,20 @@ function App() {
 
   return (
     <>
-      {/* Início: busca de restaurantes; #/lojas: escolha direta das duas lojas */}
+      {/* Início: praça virtual; #/lojas (e uma loja ainda carregando): escolha direta */}
       {!ativa &&
-        (id === 'lojas' ? (
+        (id === 'lojas' || casas[id] ? (
           <Entrada lojas={lojas} estado={estado} repetir={repetir} />
         ) : (
-          <BuscaRestaurantes />
+          <Suspense
+            fallback={
+              <p role="status" className="largura">
+                Abrindo a praça…
+              </p>
+            }
+          >
+            <Praca />
+          </Suspense>
         ))}
       {lojas
         .filter((l) => l === ativa || visitadas.includes(l.loja))

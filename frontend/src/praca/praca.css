@@ -1,0 +1,358 @@
+.praca {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #f3c9a0;
+  user-select: none;
+}
+.areaCena {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+
+/* Topo */
+.topoPraca {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: max-content;
+  max-width: calc(100% - 20px);
+  padding: 8px 16px;
+  background: #fffcf6ee;
+  border-radius: 12px;
+  box-shadow: 0 4px 18px #2b1d0f33;
+  font-size: 0.9rem;
+}
+.topoPraca .palavra {
+  font-size: 1.4rem;
+}
+.topoPraca label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  font-weight: 650;
+}
+.topoPraca select {
+  min-width: 0;
+  max-width: 270px;
+  padding: 5px 8px;
+  font: inherit;
+  font-weight: 400;
+  background: white;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+}
+.topoPraca a {
+  color: var(--barro);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+/* Elementos sobre a cena */
+.mira {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 0 0 1px #0007;
+  pointer-events: none;
+}
+.interagir {
+  position: absolute;
+  left: 50%;
+  bottom: 18%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 10px 18px 10px 10px;
+  background: #fffcf6f2;
+  border-radius: 12px;
+  box-shadow: 0 4px 18px #2b1d0f40;
+  font-weight: 650;
+}
+.interagir kbd {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--barro);
+  color: white;
+  font:
+    700 1.1rem/1 'DM Sans Variable',
+    sans-serif;
+}
+.ajudaPraca {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  margin: 0;
+  padding: 5px 14px;
+  border-radius: 20px;
+  background: #15251aaa;
+  color: white;
+  font-size: 0.84rem;
+  text-align: center;
+  pointer-events: none;
+}
+.falhaPraca {
+  position: absolute;
+  z-index: 3;
+  top: 70px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(420px, 92%);
+}
+.transicao {
+  position: absolute;
+  inset: 0;
+  background: var(--papel);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s ease-in;
+}
+.transicao.ativa {
+  opacity: 1;
+}
+
+/* Tela de entrada */
+.boasVindas {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  overflow-y: auto;
+  background: linear-gradient(#15251a33, #15251a88);
+}
+.boasVindas > div {
+  max-width: 440px;
+  padding: 28px 32px;
+  text-align: center;
+  background: #fffcf6f5;
+  border-radius: 18px;
+  box-shadow: 0 12px 40px #0004;
+}
+.boasVindas .palavra {
+  font-size: 1.8rem;
+}
+.boasVindas h1 {
+  font-size: 2.6rem;
+  margin: 14px 0 6px;
+}
+.boasVindas .botao {
+  margin: 10px 0 4px;
+  padding: 0.8rem 1.8rem;
+}
+.dicaEntrada {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+/* Joystick */
+.joystick {
+  position: absolute;
+  left: 22px;
+  bottom: 28px;
+  width: 128px;
+  height: 128px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #15251a55;
+  border: 2px solid #ffffffaa;
+  touch-action: none;
+}
+.joystick span {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #fffcf6dd;
+  pointer-events: none;
+}
+
+/* Painéis */
+dialog.painel {
+  width: min(760px, 94%);
+  max-width: none;
+  max-height: 86vh;
+  padding: 0;
+  flex-direction: column;
+  background: var(--papel);
+  border: 0;
+  border-radius: 16px;
+  box-shadow: 0 18px 60px #0006;
+}
+dialog.painel[open] {
+  display: flex;
+}
+dialog.painel::backdrop {
+  background: #15251a99;
+}
+.painel > header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 18px 22px 12px;
+  border-bottom: 1px solid var(--linha);
+}
+.painel > header p {
+  color: var(--muted);
+  margin-bottom: 0;
+}
+.fechar {
+  padding: 6px;
+}
+.corpoPainel {
+  overflow-y: auto;
+  padding: 6px 22px 22px;
+}
+.corpoPainel section h3 {
+  margin: 16px 0 8px;
+}
+.indicacoes,
+.cupons {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.indicacoes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.indicacao,
+.cupons li {
+  background: var(--cartao);
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.indicacao {
+  display: flex;
+  flex-direction: column;
+}
+.linhaNome {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.indicacao h4,
+.cupons h4 {
+  margin: 0;
+  line-height: 1.25;
+}
+.estrela {
+  white-space: nowrap;
+  font-weight: 650;
+  color: #8a5d00;
+}
+.painel .local {
+  margin: 3px 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.motivo {
+  font-size: 0.93rem;
+  flex: 1;
+}
+.indicacao dl {
+  margin: 4px 0 0;
+  font-size: 0.84rem;
+}
+.indicacao dl div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 8px;
+  border-top: 1px dashed var(--linha);
+  padding-top: 4px;
+  margin-top: 4px;
+}
+.indicacao dt {
+  color: var(--muted);
+}
+.indicacao dd {
+  margin: 0;
+}
+.painel .indicacao .botao {
+  align-self: flex-start;
+  margin-top: 10px;
+  padding: 0.4rem 0.9rem;
+}
+.painel details {
+  margin-top: 18px;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+.vazio {
+  color: var(--muted);
+}
+.semCupons {
+  text-align: center;
+  padding: 28px 10px 12px;
+}
+.cupons {
+  margin-top: 14px;
+}
+.cupons li {
+  display: flex;
+  gap: 16px;
+  border-style: dashed;
+}
+.desconto {
+  color: var(--barro);
+  font-size: 1.3rem;
+}
+
+@media (max-width: 730px) {
+  .topoPraca {
+    width: calc(100% - 16px);
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 6px 8px;
+    padding: 8px 10px;
+  }
+  .topoPraca label {
+    order: 1;
+    flex: 1 1 100%;
+  }
+  .topoPraca select {
+    flex: 1;
+    max-width: none;
+  }
+  .topoPraca .palavra {
+    font-size: 1.15rem;
+  }
+  .indicacoes {
+    grid-template-columns: 1fr;
+  }
+}
+@media (pointer: coarse) {
+  .interagir {
+    left: auto;
+    right: 14px;
+    bottom: 50px;
+    transform: none;
+    max-width: calc(100% - 190px);
+    text-align: left;
+  }
+}

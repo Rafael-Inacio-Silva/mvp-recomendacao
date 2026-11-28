@@ -39,7 +39,8 @@ def listar_bairros():
 
 def listar_lojas():
     """As duas fachadas visitáveis: o restaurante da base ligado a cada loja e o caminho do cardápio."""
-    restaurantes = carregar()["restaurantes"]
+    indice = carregar()
+    restaurantes = indice["restaurantes"]
     lojas = restaurantes[restaurantes["loja"].notna()]
     return [
         {
@@ -48,9 +49,11 @@ def listar_lojas():
             "nome": linha["nome"],
             "culinaria": linha["culinaria"],
             "bairro": linha["bairro"],
+            "nota_media": None if np.isnan(linha["nota"]) else float(linha["nota"]),
+            "nota_ponderada": round(float(indice["nota_ponderada"][posicao]), 2),
             "cardapio": f"/api/lojas/{linha['loja']}/cardapio",
         }
-        for _, linha in lojas.iterrows()
+        for posicao, linha in lojas.iterrows()
     ]
 
 

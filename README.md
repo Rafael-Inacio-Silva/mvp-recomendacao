@@ -236,10 +236,11 @@ O backend expõe as rotas que o site chama, em FastAPI, organizado em camadas: o
 | `POST /api/lojas/{loja}/chat` | envia uma mensagem ao assistente e devolve a resposta |
 | `DELETE /api/lojas/{loja}/chat/{conversa_id}` | apaga o histórico da conversa |
 | `GET /api/praca/bairros` | bairros da praça, com os restaurantes e os pedidos de cada um |
-| `GET /api/praca/lojas` | as duas fachadas visitáveis: restaurante da base, loja e caminho do cardápio |
+| `GET /api/praca/lojas` | as duas fachadas visitáveis: restaurante da base, loja, notas e caminho do cardápio |
 | `GET /api/praca/clientes-exemplo` | clientes para testar a praça (fiel, explorador, clientes das lojas e visitante) |
 | `GET /api/praca/clientes/{id_cliente}` | resumo e histórico do cliente |
 | `POST /api/praca/recomendacoes` | valida a consulta e devolve os três grupos ordenados, com os pontos e o motivo de cada restaurante |
+| `GET /api/cupons` | cupons do Clube Garfo Certo; por enquanto, a lista vem vazia |
 
 Exemplo de sugestões:
 
@@ -406,11 +407,47 @@ npm ci
 npm run dev
 ```
 
-Abra [o site local](http://127.0.0.1:5173/#/lojas) e escolha a Sabor na Mesa ou a Casa Masala. Na página da loja, adicione um prato e clique em **Ver sugestões**. Ao adicionar ou remover itens, a tela atualiza as sugestões com as frases enviadas pela API. Cada loja guarda seu carrinho e a conversa na sessão da aba. **Nova conversa** limpa o histórico daquela loja. A chave da OpenAI fica apenas no backend.
+Abra [o site local](http://127.0.0.1:5173/): a página inicial é a **praça virtual do Garfo Certo**, em 3D. As lojas também podem ser abertas direto por [`#/lojas`](http://127.0.0.1:5173/#/lojas).
 
-**Em transição:** a página inicial antiga, a busca de restaurantes em `frontend/src/garfo/`, chama rotas que saíram nesta versão e será substituída pela praça virtual, que vai consumir as rotas `/api/praca/...`. Até lá, as lojas continuam acessíveis por `#/lojas`.
+#### Praça virtual
 
-O site é feito em React com Vite, com um componente por arquivo em `frontend/src/`. A escolha direta das lojas fica em `Entrada.jsx`. Cada loja fica em `Restaurante.jsx`, com `Cardapio.jsx`, `Pedido.jsx` e `Chat.jsx`. O `useConsulta.js` faz as chamadas à API. As fontes são instaladas pelo npm e servidas pelo próprio site. O código segue a formatação do Prettier: `npm run formatar` formata os arquivos, e `npm run conferir-formato` confere a formatação.
+| Ação | Computador | Celular |
+|---|---|---|
+| Andar | `W` `A` `S` `D` (ou setas para cima e para baixo); `Shift` corre | alavanca na tela |
+| Olhar | clique na praça para travar o mouse, `Esc` solta; as setas para os lados também giram | arrastar a tela |
+| Interagir | chegar perto de uma fachada e apertar `E` | botão que aparece perto da fachada |
+
+No topo, escolha o cliente de exemplo e o bairro. Cada fachada tem uma placa com a nota e o selo de cupom:
+
+| Fachada | O que abre |
+|---|---|
+| Sabor na Mesa | a loja mexicana, com cardápio, sugestões e chat |
+| Casa Masala | a loja indiana, com cardápio, sugestões e chat; ela não tem nota na base, e a placa mostra "Sem nota" |
+| Shopping | o painel de recomendações (`POST /api/praca/recomendacoes`), com os grupos, as notas, os pontos e o motivo de cada restaurante; a placa mostra a melhor nota entre as indicações |
+| Clube Garfo Certo | a lista de cupons (`GET /api/cupons`), com uma mensagem enquanto não houver nenhum |
+
+Ao voltar de uma loja pelo nome no topo da página, o visitante reaparece em frente à fachada.
+
+#### Lojas
+
+Na página da loja, adicione um prato e clique em **Ver sugestões**. Ao adicionar ou remover itens, a tela atualiza as sugestões com as frases enviadas pela API. Cada loja guarda seu carrinho e a conversa na sessão da aba. **Nova conversa** limpa o histórico daquela loja. A chave da OpenAI fica apenas no backend.
+
+#### Organização do código
+
+O site é feito em React com Vite, com um componente por arquivo em `frontend/src/`. A escolha direta das lojas fica em `Entrada.jsx`. Cada loja fica em `Restaurante.jsx`, com `Cardapio.jsx`, `Pedido.jsx` e `Chat.jsx`. O `useConsulta.js` faz as chamadas à API. A praça fica em `frontend/src/praca/` e usa [React Three Fiber](https://r3f.docs.pmnd.rs/) (Three.js), sem motor de jogo externo:
+
+| Arquivo | Responsabilidade |
+|---|---|
+| `Praca.jsx` | página, topo, tela de entrada e abertura dos painéis |
+| `Cena.jsx`, `Cenario.jsx`, `Fachada.jsx`, `textura.js` | cena 3D, placas e letreiros |
+| `Jogador.jsx`, `Joystick.jsx` | câmera em primeira pessoa, teclado, mouse e toque |
+| `layout.js`, `colisao.js` | posições dos objetos e colisão no plano do chão |
+| `PainelShopping.jsx`, `PainelClube.jsx`, `Painel.jsx` | janelas de recomendações e de cupons |
+| `placas.js`, `useRecomendacoes.js`, `formato.js` | dados das placas, consulta de recomendações e formato dos números |
+
+A praça é carregada à parte, então as páginas das lojas não baixam o Three.js. A fonte e os canteiros com árvores são modelos 3D da [Kenney](https://kenney.nl), sob licença CC0 ([origem dos arquivos](frontend/public/modelos/LICENCA.md)); o restante da cena é montado no código.
+
+As fontes de texto são instaladas pelo npm e servidas pelo próprio site. O código segue a formatação do Prettier: `npm run formatar` formata os arquivos, e `npm run conferir-formato` confere a formatação.
 
 O Vite encaminha `/api` para `http://127.0.0.1:8000` durante o desenvolvimento. O comando `npm run build` gera o site estático em `frontend/dist/`. Para hospedagem separada, configure o encaminhamento de `/api` ao backend na hospedagem ou defina `VITE_API_BASE` com a origem pública do backend antes do build e inclua a origem do frontend em `ORIGENS_PERMITIDAS`.
 

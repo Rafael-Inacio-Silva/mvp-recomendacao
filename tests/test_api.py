@@ -97,3 +97,9 @@ def test_encerrar_chat(cliente):
     resposta = cliente.delete("/api/lojas/indiano/chat/abc")
     assert resposta.status_code == 400
     assert campos_e_codigos(resposta) == [("conversa_id", "invalid_type")]
+
+
+def test_cupons_sem_nenhum_cadastrado(cliente):
+    resposta = cliente.get("/api/cupons")
+    assert resposta.status_code == 200
+    assert resposta.json() == {"ok": True, "cupons": []}

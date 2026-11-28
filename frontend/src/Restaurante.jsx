@@ -11,7 +11,7 @@ function Topo({ id, casa, pagina, quantidade, abrirSobre }) {
   return (
     <header className="topo">
       <div className="largura">
-        <a className="palavra" href="#/" aria-label="PratoTech, escolher restaurante">
+        <a className="palavra" href="#/" aria-label="Voltar à praça" title="Voltar à praça">
           <Marca />
           {casa.nome}
         </a>

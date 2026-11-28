@@ -3,6 +3,7 @@ import { useLoader } from '@react-three/fiber'
 import { DoubleSide, Matrix4, Object3D } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { CANTEIROS, TAMANHO_CANTEIRO } from './layout'
+import MaterialDoGramado from './Gramado'
 
 // Modelos CC0 do Quaternius (ver public/modelos/LICENCA.md)
 const ARQUIVOS = ['/modelos/arvores/arvore.glb', '/modelos/arvores/pinheiro.glb']
@@ -102,7 +103,7 @@ function Canteiro({ x, z }) {
       </mesh>
       <mesh position={[0, 0.28, 0]} receiveShadow>
         <boxGeometry args={[TAMANHO_CANTEIRO - borda * 2, 0.06, TAMANHO_CANTEIRO - borda * 2]} />
-        <meshStandardMaterial color="#5f7f3c" />
+        <MaterialDoGramado tamanho={TAMANHO_CANTEIRO - borda * 2} />
       </mesh>
     </group>
   )

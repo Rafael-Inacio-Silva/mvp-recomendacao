@@ -32,3 +32,12 @@ Criadas para a praça no lugar das originais, em 1K, no formato webp.
 | `casca-relevo.webp` | mapa normal, calculado a partir da casca |
 | `folhas.webp` | folhas da árvore de copa redonda |
 | `folhas-pinheiro.webp` | ramos do pinheiro |
+
+## Textura do gramado
+
+Própria do projeto, em 1K, no formato webp, na pasta `frontend/public/texturas/`.
+
+| Arquivo | Uso na praça |
+|---|---|
+| `gramado.webp` | cor do gramado de fora e dos canteiros, repetida a cada 2 m |
+| `gramado-relevo.webp` | mapa normal, calculado a partir da cor |

@@ -4,6 +4,7 @@ import { RepeatWrapping } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { BANCO, BANCOS, FONTE, MESAS, POSTES } from './layout'
 import Arvores from './Arvores'
+import MaterialDoGramado from './Gramado'
 import { useTextura } from './textura'
 
 // Modelos CC0 da Kenney (ver public/modelos/LICENCA.md)
@@ -53,7 +54,7 @@ function Piso() {
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.03, 0]} receiveShadow>
         <planeGeometry args={[160, 160]} />
-        <meshStandardMaterial color="#7e9b62" />
+        <MaterialDoGramado tamanho={160} />
       </mesh>
       {/* Anel de pedra em volta da fonte */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.015, 0]} receiveShadow>

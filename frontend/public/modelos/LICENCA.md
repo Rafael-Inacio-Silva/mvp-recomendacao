@@ -69,3 +69,18 @@ Modelo próprio do projeto, montado no código (`Banco.jsx`): as ripas são peç
 Modelos próprios do projeto, montados no código. As pernas de ferro (`Mesa.jsx`) são extrudadas a partir de desenhos próprios, guardados em `pernas.js`, e usam a mesma madeira dos bancos. A coluna do poste (`Poste.jsx`) é torneada a partir do perfil em `postePerfil.js`; a lanterna é feita no código.
 
 Os tufos de grama e as flores em volume (`Tufos.jsx`) também são feitos no código.
+
+## Céu e restaurante mexicano
+
+Imagens próprias do projeto, no formato webp, em `frontend/public/texturas/`. O prédio, a porta, as janelas, o telhado e os enfeites são montados no código (`Mexicano.jsx` e `MexicanoEnfeites.jsx`).
+
+| Arquivo | Uso na praça |
+|---|---|
+| `ceu.webp` | panorama do céu e reflexo nos vidros |
+| `mexicano/parede.webp` | reboco das paredes e do frontão |
+| `mexicano/telha.webp` | telhado |
+| `mexicano/porta.webp` | folhas da porta |
+| `mexicano/azulejo.webp` | barrado, arco da porta e medalhão |
+| `mexicano/interior.webp` | parede do fundo, vista pela porta e pelas janelas (laterais espelhadas para cobrir a largura) |
+
+Os arquivos `-relevo.webp` são mapas normais calculados a partir das cores.

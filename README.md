@@ -417,13 +417,13 @@ Abra [o site local](http://127.0.0.1:5173/): a página inicial é a **praça vir
 | Olhar | clique na praça para travar o mouse, `Esc` solta; as setas para os lados também giram | arrastar a tela |
 | Interagir | chegar perto de uma fachada e apertar `E` | botão que aparece perto da fachada |
 
-No topo, escolha o cliente de exemplo e o bairro. Cada fachada tem uma placa com a nota e o selo de cupom:
+No topo, escolha o cliente de exemplo e o bairro. Sobre cada fachada gira uma moeda com a nota; quando há cupom, aparece uma segunda moeda:
 
 | Fachada | O que abre |
 |---|---|
 | Sabor na Mesa | a loja mexicana, com cardápio, sugestões e chat |
-| Casa Masala | a loja indiana, com cardápio, sugestões e chat; ela não tem nota na base, e a placa mostra "Sem nota" |
-| Shopping | o painel de recomendações (`POST /api/praca/recomendacoes`), com os grupos, as notas, os pontos e o motivo de cada restaurante; a placa mostra a melhor nota entre as indicações |
+| Casa Masala | a loja indiana, com cardápio, sugestões e chat; ela não tem nota na base, e a moeda mostra "Sem nota" |
+| Shopping | o painel de recomendações (`POST /api/praca/recomendacoes`), com os grupos, as notas, os pontos e o motivo de cada restaurante; a moeda mostra a melhor nota entre as indicações |
 | Clube Garfo Certo | a lista de cupons (`GET /api/cupons`), com uma mensagem enquanto não houver nenhum |
 
 Ao voltar de uma loja pelo nome no topo da página, o visitante reaparece em frente à fachada.
@@ -439,15 +439,19 @@ O site é feito em React com Vite, com um componente por arquivo em `frontend/sr
 | Arquivo | Responsabilidade |
 |---|---|
 | `Praca.jsx` | página, topo, tela de entrada e abertura dos painéis |
-| `Cena.jsx`, `Cenario.jsx`, `Arvores.jsx`, `Gramado.jsx`, `Fachada.jsx`, `textura.js`, `texturas.js` | cena 3D, árvores, gramado, placas, letreiros e texturas |
+| `Cena.jsx`, `Cenario.jsx`, `Arvores.jsx`, `Gramado.jsx`, `Fachada.jsx`, `textura.js`, `texturas.js` | cena 3D, árvores, gramado, fachadas e texturas |
 | `Fonte.jsx`, `fontePerfil.js`, `fonteMedidas.js`, `Agua.jsx` | fonte torneada em pedra, com friso, duas taças, arcos e cascatas animados |
 | `Banco.jsx`, `bancoLateral.js` | bancos com ripas de madeira e laterais de ferro |
 | `Mesa.jsx`, `pernas.js`, `Poste.jsx`, `postePerfil.js` | mesas, banquinhos e postes de ferro |
 | `Tufos.jsx`, `ferro.js`, `torno.js` | grama e flores em volume; geometria das peças de ferro e das peças torneadas |
+| `Ceu.jsx`, `Moeda.jsx`, `Letreiro.jsx` | céu em panorama, moedas de nota e cupom e letreiros das lojas |
+| `Mexicano.jsx`, `MexicanoEnfeites.jsx`, `alvenaria.js` | restaurante mexicano com vãos abertos, interior e enfeites |
 | `Jogador.jsx`, `Joystick.jsx` | câmera em primeira pessoa, teclado, mouse e toque |
 | `layout.js`, `colisao.js` | posições dos objetos e colisão no plano do chão |
 | `PainelShopping.jsx`, `PainelClube.jsx`, `Painel.jsx` | janelas de recomendações e de cupons |
-| `placas.js`, `useRecomendacoes.js`, `formato.js` | dados das placas, consulta de recomendações e formato dos números |
+| `placas.js`, `useRecomendacoes.js`, `formato.js` | dados das moedas, consulta de recomendações e formato dos números |
+
+Os letreiros aceitam arte própria em `frontend/public/praca/placas/` (PNG de 1600 × 400): `sabor-na-mesa.png`, `casa-masala.png`, `shopping.png` e `clube-garfo-certo.png`. Sem o arquivo, a loja mostra o letreiro desenhado no código.
 
 A praça é carregada à parte, então as páginas das lojas não baixam o Three.js. As árvores são do [Quaternius](https://quaternius.com), sob licença CC0; a fonte, os móveis, os postes e as texturas são próprios do projeto ([créditos](frontend/public/modelos/LICENCA.md)); o restante da cena é montado no código. As árvores repetidas são desenhadas em grupo (*instancing*).
 

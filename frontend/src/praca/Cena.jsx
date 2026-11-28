@@ -2,14 +2,16 @@ import React, { Suspense } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { FACHADAS } from './layout'
 import Cenario from './Cenario'
+import Ceu from './Ceu'
 import Fachada from './Fachada'
 import Jogador from './Jogador'
 
 export default function Cena({ placas, ...jogador }) {
   return (
-    <Canvas shadows="percentage" dpr={[1, 1.75]} camera={{ fov: 70, near: 0.1, far: 120 }}>
-      <color attach="background" args={['#f3c9a0']} />
-      <fog attach="fog" args={['#f3c9a0', 35, 90]} />
+    <Canvas shadows="percentage" dpr={[1, 1.75]} camera={{ fov: 70, near: 0.1, far: 130 }}>
+      {/* A névoa tem a cor do horizonte do céu */}
+      <color attach="background" args={['#e19f88']} />
+      <fog attach="fog" args={['#e19f88', 38, 95]} />
       <hemisphereLight args={['#fff1dc', '#7a6a55', 1.5]} />
       <directionalLight
         position={[14, 22, 9]}
@@ -25,11 +27,16 @@ export default function Cena({ placas, ...jogador }) {
         shadow-normalBias={0.03}
       />
       <Suspense fallback={null}>
+        <Ceu />
+      </Suspense>
+      <Suspense fallback={null}>
         <Cenario />
       </Suspense>
-      {FACHADAS.map((fachada) => (
-        <Fachada key={fachada.id} fachada={fachada} placa={placas[fachada.id]} />
-      ))}
+      <Suspense fallback={null}>
+        {FACHADAS.map((fachada) => (
+          <Fachada key={fachada.id} fachada={fachada} placa={placas[fachada.id]} />
+        ))}
+      </Suspense>
       <Jogador {...jogador} />
     </Canvas>
   )

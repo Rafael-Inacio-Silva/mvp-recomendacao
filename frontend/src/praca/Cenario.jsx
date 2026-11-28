@@ -2,15 +2,12 @@ import React, { useEffect, useMemo } from 'react'
 import { useLoader } from '@react-three/fiber'
 import { RepeatWrapping } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { BANCO, BANCOS, CANTEIROS, FONTE, MESAS, POSTES, TAMANHO_CANTEIRO } from './layout'
+import { BANCO, BANCOS, FONTE, MESAS, POSTES } from './layout'
+import Arvores from './Arvores'
 import { useTextura } from './textura'
 
 // Modelos CC0 da Kenney (ver public/modelos/LICENCA.md)
-const MODELOS = {
-  fonte: '/modelos/pavement-fountain.glb',
-  arvores: '/modelos/grass-trees.glb',
-  arvoresAltas: '/modelos/grass-trees-tall.glb',
-}
+const FONTE_MODELO = '/modelos/pavement-fountain.glb'
 
 function Modelo({ url, posicao, escala, giro = 0 }) {
   const { scene } = useLoader(GLTFLoader, url)
@@ -141,36 +138,12 @@ function Banco({ x, z }) {
   )
 }
 
-// Árvores fora da área de caminhada, para fechar o horizonte
-const ARVORES_AO_FUNDO = []
-for (let i = -24; i <= 24; i += 8) {
-  ARVORES_AO_FUNDO.push([i, -24], [i, 24])
-  if (Math.abs(i) < 24) ARVORES_AO_FUNDO.push([-24, i], [24, i])
-}
-
 export default function Cenario() {
   return (
     <>
       <Piso />
-      <Modelo url={MODELOS.fonte} posicao={[0, 0.02, 0]} escala={FONTE.escala} />
-      {CANTEIROS.map(([x, z], i) => (
-        <Modelo
-          key={i}
-          url={i % 2 ? MODELOS.arvores : MODELOS.arvoresAltas}
-          posicao={[x, 0.01, z]}
-          escala={TAMANHO_CANTEIRO}
-          giro={(i * Math.PI) / 2}
-        />
-      ))}
-      {ARVORES_AO_FUNDO.map(([x, z], i) => (
-        <Modelo
-          key={x + ',' + z}
-          url={i % 3 ? MODELOS.arvoresAltas : MODELOS.arvores}
-          posicao={[x, 0, z]}
-          escala={8}
-          giro={(i * Math.PI) / 2}
-        />
-      ))}
+      <Modelo url={FONTE_MODELO} posicao={[0, 0.02, 0]} escala={FONTE.escala} />
+      <Arvores />
       {POSTES.map(([x, z]) => (
         <Poste key={x + ',' + z} x={x} z={z} />
       ))}

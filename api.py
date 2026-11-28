@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
-from servicos import recomendacao, restaurantes
+from servicos import praca, recomendacao
 from servicos.chat import ServicoChat
 from servicos.erros import EntradaInvalida, ErroDoServico, Indisponivel, NaoEncontrado, erro
 
@@ -102,23 +102,34 @@ def encerrar_chat(loja: str, conversa_id: str):
     return servico_chat.encerrar(loja, conversa_id)
 
 
-# ---------------------------------------------------------------- recomendação de restaurantes
+# ---------------------------------------------------------------- praça virtual do Garfo Certo
 
 
-@app.get("/api/restaurantes/cidades")
-def cidades():
-    return restaurantes.listar_cidades()
+@app.get("/api/praca/bairros")
+def bairros():
+    return praca.listar_bairros()
 
 
-@app.get("/api/restaurantes/{cidade}/culinarias")
-def culinarias(cidade: str):
-    return restaurantes.listar_culinarias(cidade)
+@app.get("/api/praca/lojas")
+def lojas_da_praca():
+    return praca.listar_lojas()
 
 
-@app.post("/api/restaurantes/{cidade}/recomendacoes")
-def recomendacoes(cidade: str, corpo: Any = Body(None)):
-    corpo = ler_corpo(corpo)
-    return restaurantes.recomendar(cidade, corpo.get("culinaria"), corpo.get("preferencia"), corpo.get("pesos"))
+@app.get("/api/praca/clientes-exemplo")
+def clientes_exemplo():
+    return praca.clientes_de_exemplo()
+
+
+@app.get("/api/praca/clientes/{id_cliente}")
+def cliente(id_cliente: str):
+    if not id_cliente.isdigit():
+        raise EntradaInvalida([erro("id_cliente", "invalid_type")])
+    return praca.ver_cliente(int(id_cliente))
+
+
+@app.post("/api/praca/recomendacoes")
+def recomendacoes_da_praca(corpo: Any = Body(None)):
+    return praca.recomendar_na_praca(ler_corpo(corpo))
 
 
 if __name__ == "__main__":

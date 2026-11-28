@@ -2,35 +2,35 @@
 
 **De:** Lucas Andrade — Gerente de Produto, Garfo Certo
 **Para:** Equipe da PratoTech
-**Assunto:** Proposta para MVP de recomendação de restaurantes
-**Anexo:** restaurants.csv
+**Assunto:** Proposta para MVP de recomendação personalizada na praça virtual
+**Anexos:** pedidos.csv.gz, clientes.csv e restaurantes.csv
 
 Olá, pessoal da PratoTech, tudo bem?
 
-Sou o Lucas, gerente de produto do Garfo Certo, um aplicativo de delivery fictício que atende Belo Horizonte, São Paulo e Rio de Janeiro. Vimos o trabalho de vocês com as sugestões de itens para restaurantes e queremos algo parecido, mas um passo antes: ajudar a pessoa a escolher **onde** pedir.
+Sou o Lucas, gerente de produto do Garfo Certo, um aplicativo de delivery fictício de São Paulo. Vimos o trabalho de vocês com as sugestões de itens da Sabor na Mesa e da Casa Masala e queremos levar a recomendação um passo antes: ajudar cada cliente a escolher **onde** pedir.
 
-Hoje, quem abre o aplicativo escolhe a cidade e uma culinária e recebe uma lista enorme, em ordem alfabética. Muita gente desiste antes de pedir, e quem pede costuma abrir vários restaurantes para comparar nota, taxa de entrega e tempo. Queremos que o aplicativo já mostre os 10 restaurantes mais indicados para aquela escolha.
+Estamos criando a **praça virtual do Garfo Certo**. Em vez de uma lista, o cliente entra numa praça com o seu avatar, passeia pelas fachadas e recebe, num painel, os restaurantes recomendados para ele. A Sabor na Mesa e a Casa Masala, que já trabalham com vocês, terão fachadas na praça, e o cliente poderá entrar nelas para ver o cardápio e pedir.
 
-A ideia é que a recomendação equilibre quatro coisas:
+Hoje, o aplicativo mostra a mesma lista para todo mundo. Sabemos que muita gente pede sempre nos mesmos lugares, mas também queremos que o cliente descubra restaurantes novos. Por isso, pensamos no painel em três partes:
 
-- o que a pessoa procura, inclusive quando ela escreve algo como “sushi barato” ou “vegetariano”;
-- a avaliação do restaurante;
-- o valor do frete;
-- o tempo de entrega.
+- **Peça de novo:** os restaurantes onde o cliente já pediu;
+- **Você pode gostar:** restaurantes onde ele nunca pediu, mas que combinam com o histórico dele;
+- **Populares na sua região:** os mais pedidos no bairro, que também servem para quem ainda não fez nenhum pedido.
 
-O peso de cada critério deve poder ser ajustado. Algumas pessoas preferem pagar menos frete, outras querem o restaurante mais bem avaliado.
+Em cada parte, a ordem deve levar em conta o motivo da recomendação e a avaliação do restaurante. Só que uma nota 5,0 com pouquíssimas avaliações não pode passar na frente de um restaurante bem avaliado por muita gente. Já vimos loja nova aparecer com uma única nota, dada pelo próprio dono.
 
-Em anexo, mando o catálogo de restaurantes (restaurants.csv). Ele tem, para cada restaurante, o nome, a culinária, a nota, a taxa e o tempo de entrega, a faixa de preço, o pedido mínimo e o código IBGE da cidade. O arquivo veio da nossa base inteira e tem cidades que ainda não atendemos, então o MVP deve considerar só as três capitais.
+Cada restaurante recomendado precisa vir com uma explicação curta e verdadeira, como “Você já fez 3 pedidos aqui”. O painel da praça vai mostrar também os pontos de cada parte do cálculo, para o cliente entender o porquê.
+
+Em anexo, mando o histórico de 4 semanas de pedidos de São Paulo (pedidos.csv.gz), com o cliente, o restaurante, a data e o bairro de cada pedido, a lista de clientes (clientes.csv) e o cadastro dos restaurantes (restaurantes.csv), com a nota média de cada um. O cadastro não guarda quantas avaliações cada restaurante recebeu.
 
 Para o MVP, esperamos:
 
-- uma demonstração em que a pessoa escolhe a cidade e a culinária e, se quiser, escreve o que procura;
-- os 10 restaurantes recomendados, com a nota, o frete e o tempo de cada um;
-- uma explicação curta de por que cada restaurante apareceu;
-- a possibilidade de mudar o peso de cada critério;
-- uma apresentação dos dados usados e de como o sistema monta o ranking.
+- uma API que receba o cliente e o bairro e devolva os três grupos já ordenados, com os pontos e a explicação de cada restaurante;
+- a ligação com as lojas da Sabor na Mesa e da Casa Masala, para que as fachadas abram o cardápio delas;
+- uma avaliação mostrando se a recomendação acerta mais do que mostrar os mais pedidos para todo mundo;
+- uma apresentação dos dados usados e de como o sistema monta cada grupo.
 
-Ainda não temos o histórico de pedidos de cada cliente organizado, então o MVP não precisa ser personalizado por pessoa; podemos pensar nisso numa próxima fase. Também não precisamos de integração com o aplicativo, com o pagamento ou com a entrega.
+A praça em si, com o mapa e o avatar, será feita numa segunda etapa. Também não precisamos de integração com pagamento, entrega ou login nesta fase.
 
 Vocês podem nos enviar uma proposta com a solução sugerida, o prazo estimado e os critérios que usariam para avaliar se as recomendações estão boas?
 
@@ -38,5 +38,5 @@ Obrigado, fico no aguardo!
 
 Lucas Andrade
 Gerente de Produto | Garfo Certo
-Belo Horizonte – MG
+São Paulo – SP
 lucas.andrade@garfocerto.example

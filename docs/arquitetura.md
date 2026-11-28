@@ -1,6 +1,6 @@
 # Arquitetura — MVP de recomendação de itens
 
-Elaborada a partir das propostas da [Sabor na Mesa](mexicano/proposta.md), da [Casa Masala](indiano/proposta.md) e do [Garfo Certo](restaurantes/proposta.md), este para a recomendação de restaurantes ([seção 7](#7-recomendação-de-restaurantes)). O mesmo código atende mais de uma loja: cada loja tem a sua pasta de dados, e o pipeline, as regras e a avaliação são executados para todas. O backend (a API em FastAPI) fica no Render, e o site, na Vercel.
+Elaborada a partir das propostas da [Sabor na Mesa](mexicano/proposta.md), da [Casa Masala](indiano/proposta.md) e do [Garfo Certo](restaurantes/proposta.md), este para a recomendação personalizada de restaurantes da praça virtual ([seção 7](#7-praça-virtual-do-garfo-certo)). O mesmo código atende mais de uma loja: cada loja tem a sua pasta de dados, e o pipeline, as regras e a avaliação são executados para todas. O backend (a API em FastAPI) fica no Render, e o site, na Vercel.
 
 ## 1. Visão geral
 
@@ -31,8 +31,8 @@ site (Vercel) → API (Render) → serviço do chat → assistente: orquestrador
 | `agente` | assistente de conversa: orquestrador, analistas, fontes de dados e prompts | RF-07, RF-08, RN-10, RN-11, RNF-03 |
 | `servicos` | validações e regras de negócio das rotas: lojas, cardápio, sugestões e conversas do chat | RF-01, RF-02, RF-04, RF-06, RF-07, RF-08, RN-09 |
 | `api` | controller: recebe as requisições do site, chama os serviços e converte os erros em status HTTP | RF-01, RF-02, RF-04, RF-06, RF-07, RF-08 |
-| `frontend/` | busca de restaurantes (página inicial), cardápio, carrinho com sugestões e chat por loja (React e Vite) | RF-01, RF-02, RF-07, RF-R01 a RF-R06 |
-| `restaurantes` | pipeline do catálogo, intérprete do texto livre (LLM), recomendação por conteúdo e critérios, validação da busca, serviço e rotas (seção 7) | RF-R01 a RF-R06, RN-R01 a RN-R09 |
+| `frontend/` | cardápio, carrinho com sugestões e chat por loja (React e Vite); a praça virtual entra na próxima etapa | RF-01, RF-02, RF-07 |
+| `praca` | base fictícia, recomendação em três grupos (frequência, item-item e populares do bairro) com nota ponderada, validação da consulta, serviço e rotas (seção 7) | RF-P01 a RF-P07, RN-P01 a RN-P07 |
 
 O recomendador não depende do site, da explicação nem do assistente. Assim, ele pode ser testado sozinho, e a forma de explicar pode mudar sem afetar as sugestões.
 
@@ -43,7 +43,8 @@ O recomendador não depende do site, da explicação nem do assistente. Assim, e
 | Linguagem | Python | bibliotecas prontas para dados e regras de associação |
 | Dados | pandas | leitura e agrupamento dos pedidos |
 | Regras | mlxtend (Apriori) | implementação conhecida, que já calcula suporte, confiança e lift |
-| Recomendação de restaurantes | scikit-learn (TF-IDF e cosseno) | vetorização de texto conhecida e rápida; o resto da pontuação é feito com pandas |
+| Praça (filtragem colaborativa) | SciPy (matrizes esparsas) e NumPy | a tabela de 200 mil clientes × 3.325 restaurantes é quase toda vazia; a matriz esparsa calcula o cosseno entre restaurantes e entre clientes em poucos segundos e pouca memória |
+| Nomes fictícios da praça | OpenAI `gpt-6-luna` (saída em JSON) | tarefa de linguagem; roda uma vez no pipeline da base fictícia e o resultado fica salvo |
 | Explicação | frase montada em Python | exata, instantânea e sem custo, porque só cita itens da própria regra |
 | Artigos do cardápio | OpenAI `gpt-6-luna` (Responses API, saída em JSON) | tarefa de linguagem; roda uma vez no pipeline e o resultado fica salvo |
 | Assistente de conversa | OpenAI `gpt-6-luna` (Responses API, function calling) | coordenador e analistas entendem as perguntas e escrevem as respostas; os fatos vêm dos dados da loja |
@@ -65,14 +66,13 @@ mvp-recomendacao/
 │   │   ├── produtos.csv         # descrição de cada produto, enviada pelo restaurante
 │   │   └── regras.csv           # gerado por gerar_regras.py
 │   ├── indiano/                 # mesma estrutura, para a Casa Masala
-│   └── restaurante/
-│       ├── restaurants.csv      # catálogo original (351 MB, fora do repositório)
-│       └── restaurantes.csv     # recorte tratado das três capitais, gerado por preparar_restaurantes.py
+│   ├── meituan/                 # base original da Meituan (fora do repositório)
+│   └── garfo_certo/             # base fictícia da praça: restaurantes, clientes, pedidos e nomes gerados
 ├── docs/
 │   ├── arquitetura.md
 │   ├── mexicano/                # solicitação, proposta e relatório da Sabor na Mesa
 │   ├── indiano/                 # solicitação, proposta e relatório da Casa Masala
-│   └── restaurantes/            # solicitação, proposta e relatório do Garfo Certo
+│   └── restaurantes/            # solicitação, proposta e relatório do Garfo Certo (praça virtual)
 ├── pipeline/                    # uma etapa por módulo
 │   ├── etapa1_carregamento.py
 │   ├── etapa2_nulos_vazios.py
@@ -80,41 +80,40 @@ mvp-recomendacao/
 │   ├── etapa4_outliers.py
 │   ├── etapa5_exploracao.py
 │   ├── etapa6_cardapio.py
-│   └── restaurantes.py          # carregamento, tratamento e recorte do catálogo de restaurantes
+│   ├── base_ficticia.py         # base fictícia da praça: bairros, datas, culinárias e montagem
+│   └── nomes_ficticios.py       # nomes dos restaurantes gerados por LLM e conferidos
 ├── modelo/
 │   ├── regras.py                # cestas e regras de associação
 │   ├── validacao.py             # validação do carrinho
 │   ├── recomendador.py          # sugestões para um carrinho
 │   ├── avaliacao.py             # versões, divisões de teste e taxa de acerto
 │   ├── explicacao.py            # frase de cada sugestão
-│   ├── restaurantes.py          # pontuação híbrida e top 10 de restaurantes
-│   └── validacao_restaurantes.py  # validação da busca de restaurantes
+│   ├── praca.py                 # três grupos da praça, nota ponderada, pontos e motivos
+│   └── validacao_praca.py       # validação da consulta da praça
 ├── agente/                      # assistente de conversa
 │   ├── orquestrador.py          # coordenador: conversa, histórico e escolha dos analistas
 │   ├── analista.py              # subagente analista, que lê os dados da sua área
 │   ├── fontes.py                # dados de cada analista em texto
 │   ├── prompts.py               # montagem das instruções de cada agente
 │   ├── llm.py                   # conexão com a OpenAI e contagem de tokens
-│   ├── interprete.py            # intérprete da busca de restaurantes: texto livre → culinária e termos
 │   ├── avaliacao.py             # regras da avaliação do assistente e juiz LLM
 │   └── prompts/                 # um prompt por agente, em Markdown
 │       ├── orquestrador/        # template_base.md e estagios/ (um arquivo por etapa)
 │       ├── cardapio/            # prompt.md
 │       ├── combinacoes/         # prompt.md
 │       ├── loja/                # prompt.md
-│       ├── juiz/                # prompt.md do juiz da avaliação
-│       └── interprete/          # prompt.md do intérprete da busca de restaurantes
+│       └── juiz/                # prompt.md do juiz da avaliação
 ├── servicos/                    # camada de serviço, chamada pela API
 │   ├── recomendacao.py          # lojas, cardápio e sugestões
 │   ├── chat.py                  # validação das mensagens e conversas em memória
-│   ├── restaurantes.py          # cidades, culinárias e recomendação de restaurantes
+│   ├── praca.py                 # bairros, lojas da praça, clientes de exemplo e recomendações
 │   └── erros.py                 # erros dos serviços, com código e texto
 ├── api.py                       # controller: rotas da API em FastAPI
 ├── frontend/                    # site em React e Vite
 │   ├── public/imagens/          # capas das lojas e foto de cada produto
 │   └── src/
 │       ├── main.jsx             # rotas pelo endereço (#/<loja>/<página>)
-│       ├── garfo/               # página inicial: busca de restaurantes (ranking, pesos e estilos escopados em .garfo)
+│       ├── garfo/               # busca de restaurantes antiga, a ser substituída pela praça virtual
 │       ├── Entrada.jsx          # escolha direta da loja (#/lojas)
 │       ├── Restaurante.jsx      # topo, carrinho e páginas de uma loja
 │       ├── Cardapio.jsx         # cardápio com categorias, busca e resumo do pedido
@@ -124,10 +123,9 @@ mvp-recomendacao/
 │       └── casas.js             # textos e imagens de cada loja
 ├── dados_loja.py                # arquivos de cada loja em memória
 ├── lojas.py                     # lojas, assistentes e caminhos dos arquivos
-├── cidades.py                   # cidades atendidas e caminhos do catálogo de restaurantes
-├── dados_restaurantes.py        # catálogo tratado e índice TF-IDF de cada cidade em memória
-├── preparar_restaurantes.py     # gera o catálogo tratado a partir do original
-├── avaliar_restaurantes.py      # avaliação offline da recomendação de restaurantes
+├── dados_praca.py               # base da praça e índice da recomendação em memória
+├── preparar_base_ficticia.py    # gera a base fictícia a partir da base da Meituan
+├── avaliar_praca.py             # avaliação da praça com a semana de teste
 ├── analise_dados.py             # executa o pipeline
 ├── gerar_regras.py              # calcula e compara as regras
 ├── avaliar.py                   # executa a avaliação offline
@@ -211,9 +209,11 @@ O controller não acessa os dados diretamente, e os serviços não conhecem HTTP
 | `POST /api/lojas/{loja}/sugestoes` | recebe `{"carrinho": [...]}`, valida (RN-09), recomenda e devolve as 3 sugestões com a frase |
 | `POST /api/lojas/{loja}/chat` | recebe `{"conversa_id": ..., "mensagem": ...}` e devolve a resposta do assistente, os analistas consultados, a etapa e se a conversa começou nessa mensagem (`nova_conversa`) |
 | `DELETE /api/lojas/{loja}/chat/{conversa_id}` | apaga o histórico da conversa, quando o cliente reinicia o chat |
-| `GET /api/restaurantes/cidades` | cidades atendidas, com o código IBGE |
-| `GET /api/restaurantes/{cidade}/culinarias` | culinárias da cidade, com o número de restaurantes |
-| `POST /api/restaurantes/{cidade}/recomendacoes` | recebe `{"culinaria": ..., "preferencia": ..., "pesos": {...}}`, todos opcionais, valida (RN-R07) e devolve o top 10 com as notas de cada critério e a explicação |
+| `GET /api/praca/bairros` | os 11 bairros, com os restaurantes de cada um e os pedidos feitos neles |
+| `GET /api/praca/lojas` | as fachadas visitáveis: `id_restaurante` na base, identificador da loja e caminho do cardápio |
+| `GET /api/praca/clientes-exemplo` | clientes para testar: fiel, explorador, clientes das duas lojas e visitante |
+| `GET /api/praca/clientes/{id_cliente}` | resumo do cliente e restaurantes do histórico, com os pedidos distintos em cada um |
+| `POST /api/praca/recomendacoes` | recebe `{"id_cliente": ..., "bairro": ...}`, valida (RN-P07) e devolve os grupos ordenados, cada restaurante com nota média, nota ponderada, pontos e motivo, além do cálculo e das limitações |
 
 Todo erro volta no mesmo formato, com o campo, o código e um texto explicativo:
 
@@ -306,37 +306,41 @@ Os testes usam pytest (`python -m pytest`). Os das regras de negócio usam regra
 | `test_servicos.py` | cardápio do mais pedido para o menos pedido; loja desconhecida; carrinho inválido com código e texto; mensagem do chat validada antes de chamar o assistente; aviso de conversa nova | RF-01, RF-07, RN-09 |
 | `test_avaliacao_assistente.py` | regras da avaliação do assistente com respostas escritas à mão; arquivos de casos bem formados | RF-07, RN-10 |
 | `test_api.py` | rotas de saúde, lojas, cardápio, sugestões e chat; status 400, 404, 405 e 503 com o mesmo formato de erro; JSON inválido; chat sem a chave da OpenAI; encerramento da conversa | RF-01, RF-04, RF-08, RN-09, RNF-03 |
-| `test_restaurantes.py` | etiquetas e valores inválidos do catálogo; filtro de culinária, limite de 10, frete e tempo, nota de quem não tem avaliação, texto livre, unidades repetidas, desempate e pesos; validação da busca; rotas de cidades, culinárias e recomendações; lojas parceiras no top 10 de São Paulo, com o link; intérprete com o LLM substituído: frase vira culinária, conflito com o seletor, texto vazio sem chamada, interpretação reaproveitada ao mover os pesos e LLM indisponível | RF-R01 a RF-R06, RN-R01 a RN-R09 |
+| `test_praca.py` | nota ponderada; Peça de novo conta pedidos distintos; Você pode gostar só com restaurantes novos, fora das redes visitadas e com 5 clientes ou mais, nos dois métodos; populares do bairro e visitante; restaurante em um grupo só; pontos somam o total; nota dos clientes separada do valor de referência; validação da consulta; percursos completos pela API (cliente com histórico e visitante), lojas da praça e erros 400 e 404 | RF-P01 a RF-P07, RN-P01 a RN-P07 |
+| `test_base_ficticia.py` | datas com o mesmo dia da semana; culinária pela categoria e pela rede; pedidos ligados a clientes e restaurantes existentes; bairros e datas fictícios; nomes únicos e diferentes dos reais; lojas parceiras e notas | base fictícia |
 | `test_agente.py` | ferramentas do orquestrador; dados de cada analista completos (todos os produtos, todas as regras com “N de cada 100 pedidos”, documento da loja); etapas com nome, objetivo e instrução; só a etapa atual no prompt; marcadores preenchidos; datas de referência; a etapa só avança | RN-10 |
 
-## 7. Recomendação de restaurantes
+## 7. Praça virtual do Garfo Certo
 
-Atende ao [Garfo Certo](restaurantes/proposta.md): a pessoa escolhe a cidade e, se quiser, a culinária e um texto livre, e recebe os 10 restaurantes mais indicados.
+Atende ao [Garfo Certo](restaurantes/proposta.md): para um cliente e um bairro, a API devolve o painel da praça em três grupos já ordenados.
 
 ```
-restaurants.csv (original) → preparar_restaurantes.py → restaurantes.csv (3 capitais, tratado)
-site → API → serviço de restaurantes → validação da busca → índice TF-IDF da cidade → pontuação híbrida → top 10 com a frase
+base da Meituan → preparar_base_ficticia.py → dados/garfo_certo (restaurantes, clientes, pedidos)
+praça → API → serviço da praça → validação da consulta → índice em memória → três grupos → cards com pontos e motivo
 ```
 
-**Catálogo tratado.** `pipeline/restaurantes.py` lê só as cidades atendidas (código IBGE em `cidades.py`) e as colunas usadas, transforma a nota 0 em ausente (“sem avaliação”), remove tempos de entrega impossíveis (zero, negativos ou acima de 120 minutos), deixa de exibir pedidos mínimos acima de R$ 500 e troca as etiquetas, que são códigos de campanha, por três palavras: vegetariano, saudável e “bom e barato”. O original, com 351 MB, fica fora do Git; o recorte, com 3,6 MB, é versionado.
+**Base fictícia.** `pipeline/base_ficticia.py` lê os pedidos de treino e de teste da Meituan e mantém as ligações entre clientes, restaurantes, datas e áreas, com identificadores novos. As 11 áreas viram bairros de São Paulo, pela ordem do volume de pedidos. Cada categoria original vira uma culinária: da maior categoria para a menor, cada uma vai para a culinária mais longe da sua meta na proporção de São Paulo (`culinarias_sao_paulo.csv`); os restaurantes sem categoria preenchem o que falta, e as unidades de uma rede ficam com a mesma culinária. As datas vão para 26/10 a 22/11/2026, com os mesmos dias da semana e 1 hora a mais. Os nomes vêm de `pipeline/nomes_ficticios.py`, que pede ao LLM nomes por culinária em lotes de até 60 e descarta os inválidos, repetidos ou iguais a bairros e, quando o catálogo real está na pasta, a restaurantes reais. As lojas do projeto ficam com os restaurantes fora de rede de mais pedidos na culinária delas: 125 (Sabor na Mesa) e 2003 (Casa Masala).
 
-**Índice.** `dados_restaurantes.py` carrega o catálogo uma vez e monta, na primeira busca de cada cidade, um `TfidfVectorizer` (sem acentos, minúsculas e sem palavras vazias como “de” e “com”) sobre o texto de cada restaurante: nome, culinária, faixa de preço por extenso e etiquetas. O índice fica em memória; montar o de Belo Horizonte leva cerca de 0,3 s, e cada busca, cerca de 20 ms.
+**Índice.** `dados_praca.py` carrega a base uma vez, na primeira consulta (cerca de 2 s), e `montar_indice` calcula:
 
-**Pontuação.** `modelo/restaurantes.py` filtra a cidade e a culinária (RN-R01, RN-R02) e calcula quatro notas de 0 a 1:
+- a matriz esparsa de clientes × restaurantes com os pedidos distintos de cada par, e a mesma matriz com 1 onde houve pedido;
+- o cosseno entre restaurantes, `Bᵀ·B` dividido pelas normas, numa matriz densa de 3.325 × 3.325 (cerca de 44 MB), com a diagonal zerada;
+- a nota ponderada de cada restaurante (RN-P05), com C = média das notas avaliadas, m = mediana de pedidos por restaurante e o 1º quartil para quem não tem avaliação;
+- os pedidos feitos em cada bairro para os restaurantes do próprio bairro (RN-P03) e o bairro mais comum de cada cliente.
 
-| Parte | Fórmula |
+**Grupos.** `modelo/praca.py`:
+
+| Grupo | Sinal |
 |---|---|
-| conteúdo | cosseno entre o vetor dos termos conferidos do texto livre e o do restaurante (os vetores do TF-IDF têm norma 1, então o produto escalar é o cosseno) |
-| avaliação | nota ÷ 5; sem avaliação, primeiro quartil das notas da cidade ÷ 5 (RN-R03) |
-| frete | 1 − mín(frete, 15) ÷ 15 |
-| entrega | 1 − (tempo − 20) ÷ 50, limitado entre 0 e 1 |
+| `peca_de_novo` | pedidos do cliente no restaurante ÷ o maior entre os restaurantes dele |
+| `voce_pode_gostar`, item-item | para cada candidato, o maior cosseno com algum restaurante do histórico; o restaurante que dá esse máximo entra no motivo |
+| `voce_pode_gostar`, user-user | cosseno do cliente com todos os clientes; entre os 50 mais parecidos, a soma da semelhança de quem pediu no candidato ÷ a soma total |
+| `populares_na_regiao` | pedidos no bairro ÷ os do mais pedido do bairro |
 
-A pontuação é a soma ponderada. `pesos_efetivos` normaliza os pesos para somarem 1 e, sem texto livre, zera o conteúdo e redistribui o peso dele (RN-R04). A ordem é pela pontuação, depois pela nota e pelo nome (RN-R06), e só a melhor unidade de cada nome fica (RN-R05). A frase (RN-R08) junta nota ou “sem avaliação”, frete, tempo e, quando o texto livre teve semelhança maior que zero, “combina com …”.
+Em “Você pode gostar”, o sinal é dividido pela maior afinidade entre os candidatos, para ficar entre 0 e 1 como os outros. `pontuar` arredonda `60 × sinal` e `40 × nota ponderada ÷ 5` para uma casa e soma as partes; `ordenar` usa o total, a nota ponderada e o identificador, nessa ordem. `recomendar` monta os grupos em sequência e exclui de cada grupo o que já apareceu antes (RN-P06). O método de “Você pode gostar” é `METODO_PADRAO = "item-item"`, escolhido pela avaliação. Cada consulta leva cerca de 15 ms depois da carga.
 
-**Intérprete do texto livre (RN-R09).** `servicos/restaurantes.py` chama `agente/interprete.py`, que pede ao LLM (`gpt-6-luna`, esforço `low`, saída em JSON com esquema estrito) a culinária e até 5 termos; o esquema só aceita as culinárias da cidade ou null. `validar_intencao` confere cada termo no vocabulário do TF-IDF da cidade e separa os que não existem em `ignorados`. A culinária do texto filtra os candidatos antes da pontuação, a não ser que o seletor indique outra; nesse caso vale o seletor, e a resposta traz `interpretacao.conflito` e um aviso. As interpretações ficam num cache por cidade e texto (até 500), então mover os pesos não chama o LLM de novo; falhas não entram no cache. Sem chave ou com erro da OpenAI, a resposta traz `interpretacao.disponivel = false`, um aviso e o ranking pelos seletores. A frase da recomendação usa `correspondencias`: “culinária …” quando ela veio do texto e cada termo que aparece no texto do restaurante.
+**Card.** `montar_card` devolve o que o painel exibe: identificação, culinária, bairro, grupo e posição; `nota_media` (a nota dos clientes, nula sem avaliação), `quantidade_avaliacoes` (sempre nula, porque a base não tem esse dado), `pedidos_do_restaurante` (o v da fórmula) e `nota_ponderada` (o valor de referência usado no cálculo); `metodo`, `sinal`, `pontos_sinal`, `pontos_avaliacao`, `pontuacao`, `motivo` e `loja`. O motivo usa só os dados do próprio cálculo, como os pedidos distintos do cliente ou o restaurante do histórico que sustentou a afinidade.
 
-**Validação.** `validar_busca` segue o formato do validador do carrinho (`{"ok": True, "value": ...}` ou `{"ok": False, "errors": [...]}`, sem exceções e sem repetir o valor recebido): culinária (`invalid_type`, `empty`, `unknown_cuisine`), texto livre (`invalid_type`, `too_long`) e pesos (`invalid_type`, `null`, `not_finite`, `out_of_range`, `unknown_field` e `out_of_range` em `pesos` quando todos são zero).
+**Validação.** `validar_consulta` segue o formato do validador do carrinho: `id_cliente` (`invalid_type`, `out_of_range`), `bairro` (`null` para o visitante sem bairro, `invalid_type`, `empty`, `unknown_bairro`) e campos não previstos (`unknown_field`). O serviço devolve 404 para um cliente que não existe.
 
-**Lojas parceiras (simulação).** `LOJAS_PARCEIRAS`, em `cidades.py`, liga dois restaurantes reais do catálogo de São Paulo às lojas do projeto: Rica Pancita → `mexicano` e Queen's Kitchen → `indiano`. Ao montar o índice da cidade, `vincular_lojas` troca o nome deles pelo da loja e guarda o identificador na coluna `loja`, que a API devolve. O site usa esse campo para mostrar o link “Ver cardápio e pedir” (`#/<loja>/cardapio`); os demais restaurantes ficam sem link. Os dois foram escolhidos por já estarem no top 10 da busca por culinária, e um teste confere que continuam lá.
-
-**Avaliação.** Sem dados de cliques, `avaliar_restaurantes.py` compara o top 10 com a ordem alfabética (a lista atual do cliente) e com ordenações por um critério só em nota média, parte sem avaliação, frete e tempo; mede a parte do top 10 que combina com textos de exemplo; e conta quantos restaurantes continuam no top 10 quando um peso é dobrado. Os resultados estão no [relatório](restaurantes/relatorio.md).
+**Avaliação.** `avaliar_praca.py` monta o índice só com o treino, sorteia 3.000 clientes que pediram nas duas partes e compara o painel com os mais pedidos da cidade e do bairro, o item-item com o user-user e o painel com e sem a nota. Os resultados estão no [relatório](restaurantes/relatorio.md).

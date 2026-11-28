@@ -2,7 +2,7 @@
 
 **Recomendação "compre junto" para delivery**: regras de associação calculadas a partir dos pedidos sugerem o complemento do carrinho com uma frase explicando o porquê, e uma **assistente de conversa em agentes** (orquestrador e analistas com LLM) responde sobre o cardápio, as combinações e a loja, sempre com os dados do restaurante.
 
-**[Abrir o site no ar](https://mvp-recomendacao.vercel.app)** · `Python` · `pandas` · `mlxtend (Apriori)` · `FastAPI` · `OpenAI` · `React` · `Vite` · `pytest`
+**[Abrir o site no ar](https://mvp-recomendacao.vercel.app)** · `Python` · `pandas` · `mlxtend (Apriori)` · `SciPy (filtragem colaborativa)` · `FastAPI` · `OpenAI` · `React` · `Vite` · `pytest`
 
 ![Cardápio da Sabor na Mesa com dois itens no pedido e a sugestão "Combina com seu pedido" ao lado](docs/imagens/cardapio.jpg)
 
@@ -12,7 +12,7 @@
 |---|---|---|
 | ![Página inicial com as duas lojas](docs/imagens/entrada.jpg) | ![Página do pedido com as 3 sugestões e as frases](docs/imagens/pedido.jpg) | ![Chat com a Maya, da Casa Masala, respondendo sobre o arroz pilau e o que sai junto com o naan](docs/imagens/chat.jpg) |
 
-Projeto preparado para a entrevista a partir de um cenário fictício. Restaurantes de São Paulo pedem à PratoTech um MVP que recomende itens com base no carrinho do delivery, usando regras de associação calculadas a partir dos pedidos. Como diferencial, a PratoTech propõe um assistente de conversa, que tira dúvidas do cliente sobre o cardápio, as combinações de itens e a loja. Um terceiro cliente, um aplicativo de delivery, pede a recomendação de restaurantes por cidade e culinária, feita com recomendação por conteúdo e critérios de qualidade e conveniência ([Recomendação de restaurantes](#recomendação-de-restaurantes)).
+Projeto preparado para a entrevista a partir de um cenário fictício. Restaurantes de São Paulo pedem à PratoTech um MVP que recomende itens com base no carrinho do delivery, usando regras de associação calculadas a partir dos pedidos. Como diferencial, a PratoTech propõe um assistente de conversa, que tira dúvidas do cliente sobre o cardápio, as combinações de itens e a loja. Um terceiro cliente, o aplicativo de delivery Garfo Certo, pede a recomendação personalizada de restaurantes para a sua praça virtual, a partir do histórico de pedidos: Peça de novo, Você pode gostar (filtragem colaborativa item-item) e Populares na sua região, com nota ponderada no estilo IMDb ([Praça virtual](#praça-virtual-recomendação-de-restaurantes)).
 
 - [Arquitetura](docs/arquitetura.md): componentes, tecnologias, organização do código, API e assistente, comuns às duas lojas.
 
@@ -40,7 +40,7 @@ Os restaurantes e os e-mails são fictícios, mas os pedidos são reais, vindos 
 |---|---|---|
 | Sabor na Mesa | `chipotle.tsv`, pedidos da rede Chipotle, conjunto público usado em cursos de análise de dados | colunas de quantidade, opções escolhidas e preço removidas |
 | Casa Masala | `restaurant-1-orders.csv`, do conjunto [Takeaway Food Orders](https://www.kaggle.com/datasets/henslersoftware/19560-indian-takeaway-orders) (Kaggle), pedidos de um restaurante indiano de Londres | licença “Data files © Original Authors”; os direitos sobre os dados são dos autores originais, e o uso aqui é só para estudo |
-| Garfo Certo (restaurantes) | `restaurants.csv`, [conjunto público do Kaggle](https://www.kaggle.com/code/ricardotachinardi/an-lise-restaurantes-ifood/input?select=ifood-restaurants-february-2021.csv) com o catálogo de restaurantes de um aplicativo de delivery brasileiro, coletado em fevereiro de 2021 | o repositório guarda só um recorte das três capitais, sem links, logotipos, formas de pagamento e códigos internos de campanha; o uso é só para estudo |
+| Garfo Certo (praça virtual) | [Takeout Recommendation Dataset](https://zenodo.org/records/8025855) (Zenodo, licença CC BY 4.0), pedidos do app Meituan Takeout em Pequim, março de 2021 | **base fictícia**: o comportamento dos pedidos é o da base original, e nomes, bairros, culinárias e datas são fictícios, porque na original os nomes vêm codificados ([detalhes](dados/garfo_certo/README.md)) |
 
 ### Arquivos de dados no repositório
 
@@ -53,8 +53,10 @@ O repositório guarda só os dados de entrada. Tudo o que os scripts calculam é
 | `gabarito_cardapio.csv` | sim | conferência manual dos artigos do cardápio |
 | `loja.md`, `produtos.csv` | sim | dados da empresa e descrição de cada produto, enviados pelo restaurante; usados pelo assistente |
 | `pedidos_limpos.csv`, `regras.csv`, `avaliacao.csv` | não | gerados pelos scripts em segundos, sem custo |
-| `restaurante/restaurants.csv` | não | catálogo original de restaurantes, com 351 MB, acima do limite de 100 MB do GitHub |
-| `restaurante/restaurantes.csv` | sim, como exceção | recorte tratado das três capitais (3,6 MB), gerado por `preparar_restaurantes.py` a partir do catálogo original, que não vai para o repositório |
+| `meituan/*.txt` | não | base original da Meituan, usada só para gerar a base fictícia |
+| `garfo_certo/restaurantes.csv`, `clientes.csv`, `pedidos.csv.gz` | sim, como exceção | base fictícia da praça (21 MB), gerada por `preparar_base_ficticia.py`; gerá-la de novo exige a base original |
+| `garfo_certo/nomes_ficticios.csv` | sim, como exceção | nomes dos restaurantes gerados pelo LLM uma vez; com ele, a base é gerada sempre igual |
+| `garfo_certo/culinarias_sao_paulo.csv` | sim | restaurantes por culinária em São Paulo, contados no catálogo real do Kaggle (fev/2021), usados para sortear as culinárias na mesma proporção |
 
 **Por que o `cardapio.csv` é exceção.** A etapa 6 só chama o LLM para os itens que ainda não estão no `cardapio.csv`. Com o arquivo no repositório, o servidor já recebe o cardápio pronto a cada atualização, e o LLM não roda de novo. Sem ele, cada atualização chamaria o LLM para os 288 itens das duas lojas, o que exigiria a chave da OpenAI no servidor, levaria cerca de um minuto, teria custo e poderia mudar algum artigo já conferido. Assim, o LLM roda uma vez e só volta a rodar quando entra um item novo no cardápio.
 
@@ -159,7 +161,11 @@ Cada parte do sistema usa a técnica mais simples que resolve o problema. O LLM 
 | Artigos do cardápio (etapa 6) | LLM `gpt-6-luna`, da OpenAI | explicado abaixo |
 | Assistente de conversa | LLM `gpt-6-luna` com function calling, em agentes | explicado na seção “Assistente de conversa” |
 | Avaliação do assistente | regras no código e juiz LLM `gpt-6-luna` | a nota vem das regras; o juiz só comenta |
-| Recomendação de restaurantes | TF-IDF e cosseno (scikit-learn) somados a nota, frete e tempo, com pesos; LLM só para interpretar o texto livre | não há histórico por cliente, então a recomendação por conteúdo é a que funciona sem ele; o cálculo é exato, rápido (cerca de 20 ms) e explicável. O LLM só traduz a frase da pessoa em culinária e termos, explicado abaixo |
+| Praça: Peça de novo | frequência de pedidos do cliente em cada restaurante | em delivery, repetir é comum: 41% dos pedidos da semana de teste foram em restaurantes já visitados |
+| Praça: Você pode gostar | filtragem colaborativa item-item (cosseno entre restaurantes, SciPy) | aprende com o comportamento de todos os clientes, sem descrever os restaurantes; na avaliação, acertou 6,4% das descobertas, contra 3,4% do user-user e 4,0% dos populares do bairro |
+| Praça: Populares na sua região | pedidos feitos no bairro, por restaurante do bairro | atende também quem ainda não fez pedidos |
+| Praça: ordem dentro dos grupos | 60 pontos do sinal do grupo + 40 da nota ponderada estilo IMDb | a nota ponderada impede que um 5,0 com um pedido passe na frente de um 4,8 com milhares |
+| Nomes fictícios dos restaurantes da praça | LLM `gpt-6-luna`, uma vez no pipeline | explicado abaixo |
 
 ### Modelo de IA em cada função
 
@@ -171,14 +177,14 @@ Todas as funções usam o mesmo modelo, o `gpt-6-luna` da OpenAI. O que muda é 
 | Orquestrador (Lupe e Maya) | `gpt-6-luna`, `low` | a cada mensagem do cliente | entender a pergunta, escolher o analista e escrever poucas frases; precisa ser rápido (cerca de 5 s) e barato (cerca de US$ 0,002 por conversa) |
 | Analistas (cardápio, combinações e loja) | `gpt-6-luna`, `low` | quando o orquestrador consulta | encontrar a informação em dados pequenos e organizados, sem precisar de um modelo maior |
 | Juiz da avaliação | `gpt-6-luna`, `high` | só quando `avaliar_assistente.py` roda | conferir cada fato com o gabarito pede mais raciocínio; usa a mesma chave da OpenAI. Como o modelo avalia respostas parecidas com as dele, o juiz não entra na nota, que vem das regras |
-| Intérprete da busca de restaurantes | `gpt-6-luna`, `low` | uma vez para cada texto novo em cada cidade; mover os pesos reaproveita a interpretação | só transforma uma frase curta em culinária e termos, com a saída presa a um esquema JSON e às culinárias reais da cidade; precisa ser rápido (cerca de 1 a 3 s na primeira vez) e barato |
+| Nomes fictícios dos restaurantes da praça | `gpt-6-luna`, `low` | uma vez, ao gerar a base fictícia; o resultado fica em `nomes_ficticios.csv` | 2.521 nomes curtos em lotes por culinária, com saída em JSON e conferência automática; não pede mais raciocínio que isso |
 
 **Por que um LLM em cada função, e não código comum:**
 
 - **Artigos do cardápio:** escrever “uma porção de nachos” ou “um bowl de frango” depende de gênero, número e de como o prato é servido; uma regra fixa erra, e uma tabela manual teria 288 linhas ([detalhes](#por-que-um-llm-na-etapa-6)).
 - **Orquestrador e analistas:** o cliente escreve do jeito dele (“e ele é picante?”), e entender a pergunta e responder com naturalidade é uma tarefa de linguagem; os fatos vêm sempre dos dados ([detalhes](#assistente-de-conversa-1)).
 - **Juiz da avaliação:** as regras conferem fatos, mas não sabem se a resposta “respondeu de fato” ou se o tom está bom; o juiz cobre isso numa coluna separada, sem mexer na nota ([detalhes](#como-funciona-a-avaliação-do-assistente)).
-- **Intérprete da busca de restaurantes:** a frase “quero um restaurante japonês” pede uma culinária, e não as palavras “quero” e “restaurante”; comparar palavras soltas punha o Quero Açaí em 1º ([detalhes](#por-que-um-llm-na-busca-de-restaurantes)).
+- **Nomes fictícios da praça:** na base original, os nomes vêm codificados; criar milhares de nomes variados e verossímeis para cada culinária (“Sakana da Lúcia”, “Esfiharia do Cedro”) é uma tarefa de linguagem. Cada nome é conferido: sem números, sem repetir e sem coincidir com nomes de bairros ou, quando o catálogo real do Kaggle está na pasta, com restaurantes reais.
 
 Em todas, o LLM não decide sozinho: a saída é conferida por código, e o resto do sistema continua funcionando sem ele.
 
@@ -206,24 +212,6 @@ O LLM, porém, não participa da escolha das sugestões nem roda durante o uso. 
 
 Na execução, o cardápio do mexicano (45 itens) levou cerca de 13 segundos e o do indiano (243 itens), cerca de 51 segundos.
 
-### Por que um LLM na busca de restaurantes
-
-A primeira versão comparava a frase inteira com o texto de cada restaurante, por TF-IDF. Isso funciona para palavras como “sushi” ou “vegetariano”, mas falha com frases. Em Belo Horizonte, “quero um restaurante japonês” punha o **Quero Açaí** em 1º, porque o nome tem a palavra “quero”, e a explicação ainda dizia que ele combinava com o pedido.
-
-Entender que a frase pede uma culinária é uma tarefa de linguagem. Por isso, um LLM (`agente/interprete.py`, prompt em `agente/prompts/interprete/`) transforma o texto em uma intenção: a culinária pedida, se houver, e até 5 termos, como “sushi” ou “barato”. O resto continua determinístico.
-
-**Cuidados:**
-
-- a saída segue um esquema JSON, e a culinária só pode ser uma das culinárias reais da cidade, ou nenhuma;
-- cada termo é conferido no catálogo (`validar_intencao`): termo que não aparece em nenhum restaurante da cidade é descartado e informado à pessoa (“Não encontrei nesta cidade: “temaki””);
-- a culinária pedida no texto filtra os candidatos **antes** da pontuação, para que nota alta ou frete grátis não tragam outra culinária;
-- se o seletor de culinária e o texto se contradizem, vale o seletor, e a pessoa recebe um aviso;
-- a explicação só diz “combina com o pedido” quando há evidência no cadastro: a culinária veio do texto ou o termo está no nome, na culinária, na faixa de preço ou nas etiquetas do restaurante;
-- a interpretação é feita uma vez para cada texto em cada cidade e fica guardada; mover os pesos não chama o LLM de novo, e texto vazio não chama o LLM;
-- se o LLM estiver indisponível, a pessoa recebe um aviso, e a busca continua pela cidade, pela culinária e pelos pesos.
-
-O mesmo `gpt-6-luna`, com esforço `low`, basta: a tarefa é curta e a saída é conferida por código.
-
 ### Conferência do resultado
 
 Não havia um gabarito pronto, então a conferência foi manual, por amostragem:
@@ -247,9 +235,11 @@ O backend expõe as rotas que o site chama, em FastAPI, organizado em camadas: o
 | `POST /api/lojas/{loja}/sugestoes` | valida o carrinho e devolve as 3 sugestões com a frase |
 | `POST /api/lojas/{loja}/chat` | envia uma mensagem ao assistente e devolve a resposta |
 | `DELETE /api/lojas/{loja}/chat/{conversa_id}` | apaga o histórico da conversa |
-| `GET /api/restaurantes/cidades` | lista as cidades atendidas |
-| `GET /api/restaurantes/{cidade}/culinarias` | culinárias da cidade, da mais comum para a menos comum |
-| `POST /api/restaurantes/{cidade}/recomendacoes` | valida a busca e devolve o top 10 de restaurantes, com a explicação de cada um |
+| `GET /api/praca/bairros` | bairros da praça, com os restaurantes e os pedidos de cada um |
+| `GET /api/praca/lojas` | as duas fachadas visitáveis: restaurante da base, loja e caminho do cardápio |
+| `GET /api/praca/clientes-exemplo` | clientes para testar a praça (fiel, explorador, clientes das lojas e visitante) |
+| `GET /api/praca/clientes/{id_cliente}` | resumo e histórico do cliente |
+| `POST /api/praca/recomendacoes` | valida a consulta e devolve os três grupos ordenados, com os pontos e o motivo de cada restaurante |
 
 Exemplo de sugestões:
 
@@ -336,45 +326,58 @@ python avaliar_assistente.py --rodadas 3     # como no resultado acima
 python avaliar_assistente.py --loja indiano --sem-juiz
 ```
 
-## Recomendação de restaurantes
+## Praça virtual: recomendação de restaurantes
 
-O Garfo Certo, um aplicativo de delivery fictício de Belo Horizonte, São Paulo e Rio de Janeiro, pediu à PratoTech uma recomendação de restaurantes: a pessoa escolhe a cidade e a culinária e recebe os 10 restaurantes mais indicados, em vez da lista em ordem alfabética.
+O Garfo Certo, um aplicativo de delivery fictício de São Paulo, pediu à PratoTech a recomendação personalizada de restaurantes da sua **praça virtual**: o cliente passeia com um avatar e recebe um painel com até 10 restaurantes, em três grupos. A praça (mapa e avatar) é a próxima etapa; esta entrega é a API que alimenta o painel.
 
-| Cliente | Solicitação | Proposta | Relatório | Restaurantes | Culinárias |
-|---|---|---|---|---|---|
-| Garfo Certo | [e-mail](docs/restaurantes/solicitacao-cliente.md) | [proposta](docs/restaurantes/proposta.md) | [relatório](docs/restaurantes/relatorio.md) | 57.382 nas três capitais | 60 |
+| Cliente | Solicitação | Proposta | Relatório | Pedidos | Clientes | Restaurantes |
+|---|---|---|---|---|---|---|
+| Garfo Certo | [e-mail](docs/restaurantes/solicitacao-cliente.md) | [proposta](docs/restaurantes/proposta.md) | [relatório](docs/restaurantes/relatorio.md) | 1.299.045 | 200.000 | 3.325 em 11 bairros |
 
-**Pipeline** (`preparar_restaurantes.py` e `pipeline/restaurantes.py`). Lê do catálogo original só as três capitais, pelo código IBGE, e só as colunas usadas. A nota 0, que no catálogo significa “sem avaliação”, vira ausente; 33 restaurantes com tempo de entrega impossível saem; pedidos mínimos absurdos deixam de ser exibidos. A distância fica de fora, porque foi medida a partir de um endereço fixo. As etiquetas do catálogo são códigos internos de campanha: só três viram palavras (vegetariano, saudável e “bom e barato”). O resultado é o `dados/restaurante/restaurantes.csv`.
+**Base fictícia** (`preparar_base_ficticia.py`, `pipeline/base_ficticia.py` e `pipeline/nomes_ficticios.py`). O comportamento vem de uma base pública de pedidos da Meituan (Pequim, 2021): quem pediu, onde, quando e quantas vezes. Como lá os nomes vêm codificados, os rótulos foram criados para a demonstração: as 11 áreas viraram bairros de São Paulo, as categorias viraram culinárias na proporção real de São Paulo, os nomes dos restaurantes foram gerados por LLM e as datas foram para 26/10 a 22/11/2026, com os mesmos dias da semana. O que é real e o que é fictício está em [dados/garfo_certo/README.md](dados/garfo_certo/README.md).
 
-**Como funciona** (`modelo/restaurantes.py`). Cada restaurante da cidade e da culinária escolhidas recebe quatro notas de 0 a 1, somadas com pesos ajustáveis (padrão: conteúdo 40%, avaliação 30%, frete 15% e entrega 15%):
+**Como funciona** (`modelo/praca.py`). Os pedidos viram uma tabela de clientes × restaurantes, com os pedidos distintos de cada cliente em cada restaurante.
 
-| Critério | Cálculo |
+| Grupo | Candidatos | Sinal (até 60 pontos) | Motivo exibido |
+|---|---|---|---|
+| Peça de novo (até 4) | restaurantes onde o cliente já pediu | pedidos dele ali ÷ maior número de pedidos dele num restaurante | “Você já fez 3 pedidos aqui” |
+| Você pode gostar (até 4) | restaurantes novos para ele, com 5 clientes ou mais, fora das redes em que ele já pediu | afinidade item-item: maior cosseno entre o restaurante e algum do histórico, ÷ maior afinidade entre os candidatos | “Quem pede em Casa da Marguerita – Liberdade 1 também pede aqui” |
+| Populares na sua região (até 2) | restaurantes do bairro informado | pedidos feitos no bairro ÷ os do mais pedido do bairro | “1.332 pedidos feitos em Liberdade” |
+
+Os outros 40 pontos são da **nota ponderada** (estilo IMDb): `(v × R + m × C) ÷ (v + m)`, com R a nota média do restaurante, v os pedidos distintos dele (a base não tem o número de avaliações), C a média da cidade (4,65) e m a mediana de pedidos por restaurante (151). Sem avaliação, o restaurante entra com o 1º quartil das notas (4,54). Cada parte é arredondada para uma casa, e o total é a soma das partes exibidas. Um restaurante aparece em um grupo só, e o visitante sem histórico recebe só os populares do bairro. A consulta é validada antes (`modelo/validacao_praca.py`), no mesmo formato de erros do carrinho.
+
+**Avaliação** (`avaliar_praca.py`). O painel é montado com as 3 primeiras semanas, e a última serve de teste: há acerto quando algum restaurante em que o cliente pediu na última semana estava no painel. Amostra de 3.000 clientes:
+
+| Forma de recomendar | Acerto |
 |---|---|
-| Conteúdo | TF-IDF e cosseno entre os termos que o intérprete extraiu do texto livre (“sushi”, “vegetariano”), já conferidos no catálogo, e o texto do restaurante: nome, culinária, faixa de preço e etiquetas |
-| Avaliação | nota ÷ 5; sem avaliação, a nota do primeiro quartil da cidade (cerca de 4,3) |
-| Frete | R$ 0 vale 1 e R$ 15 ou mais vale 0 |
-| Entrega | 20 minutos ou menos vale 1 e 70 minutos ou mais vale 0 |
+| 10 mais pedidos da cidade | 4,3% |
+| 10 mais pedidos do bairro | 13,1% |
+| **Painel da praça (item-item)** | **51,9%** |
+| Painel da praça (user-user) | 50,8% |
 
-O texto livre passa antes pelo intérprete com LLM ([por quê](#por-que-um-llm-na-busca-de-restaurantes)): “quero um restaurante japonês” vira o filtro da culinária Japonesa, e “temaki barato” vira os termos “temaki” e “barato”. Sem texto livre, ou sem termos conferidos, o peso do conteúdo é dividido entre os outros critérios. Unidades de uma mesma rede aparecem uma vez. Cada restaurante vem com uma frase montada a partir dos dados, por exemplo “Nota 4,8 · frete grátis · entrega em cerca de 40 min · combina com o pedido: culinária japonesa e “sushi””. A busca é validada antes (`modelo/validacao_restaurantes.py`), no mesmo formato de erros do carrinho: culinária inexistente na cidade, texto acima de 200 caracteres e pesos negativos, não numéricos, não finitos, desconhecidos ou todos zero.
+- **Você pode gostar:** entre os clientes que experimentaram um restaurante novo, o item-item acertou 6,4%, o user-user 3,4% e os 4 populares do bairro ainda não visitados 4,0%. Por isso, o item-item é o método da API.
+- **Peça de novo:** 90% de acerto entre quem voltou a um restaurante; 79% entre quem já tinha pedido em mais de 4 lugares.
+- **Nota ponderada:** com ou sem os 40 pontos da avaliação, o acerto fica igual (51,9% e 51,8%): a nota organiza a ordem sem atrapalhar.
 
-**Avaliação** (`avaliar_restaurantes.py`). O catálogo não registra quais restaurantes as pessoas escolheram, então não há “acerto” para medir. O top 10 é comparado com a lista atual do cliente, em ordem alfabética, e com ordenações por um critério só, nas 5 culinárias mais comuns de cada cidade:
+**Lojas visitáveis.** Na base fictícia, dois restaurantes foram ligados às lojas do projeto (coluna `loja` de `restaurantes.csv`): o **125** é a Sabor na Mesa (Mexicana, Pinheiros), e o **2003** é a Casa Masala (Indiana, Moema). A fachada abre o cardápio pela rota `/api/lojas/{loja}/cardapio`, e a loja continua com as sugestões por associação e o chat, sem mudança. `GET /api/praca/lojas` devolve essa ligação.
 
-| Forma de ordenar | Nota média | Sem avaliação | Frete médio | Tempo médio |
-|---|---|---|---|---|
-| Ordem alfabética (lista atual) | 4,47 | 45% | R$ 7,60 | 47 min |
-| Só a nota | 5,00 | 0% | R$ 8,00 | 45 min |
-| Só o frete | 4,94 | 2% | R$ 0,00 | 42 min |
-| Só o tempo | 4,83 | 2% | R$ 4,45 | 19 min |
-| **Sistema híbrido** | **4,83** | **8%** | **R$ 0,32** | **23 min** |
+Exemplo, cliente com histórico:
 
-- **Equilíbrio:** cada ordenação por um critério só ganha nesse critério e perde nos outros; o sistema híbrido fica perto do melhor nos quatro.
-- **Texto livre:** em 8 buscas como “sushi” e “poke”, 87% do top 10 combina com o texto, contra 5% na ordem só pela nota. Os termos abaixo de 100% são raros em alguma cidade: Belo Horizonte não tem nenhum restaurante com “temaki”.
-- **Pesos:** dobrar o peso da avaliação troca 3 dos 10 restaurantes; dobrar o do frete quase não muda nada, porque o top 10 já é quase todo de frete grátis.
-- **Primeira versão:** premiava quem repetia a culinária no nome (“Yama Gastronomia Japonesa”) e punha restaurantes sem avaliação na frente dos bem avaliados, porque usava a nota mediana (4,67). As duas coisas foram corrigidas antes da avaliação.
+```
+POST /api/praca/recomendacoes
+{"id_cliente": 1, "bairro": "Liberdade"}
 
-**Simulação no site.** Dois restaurantes reais do catálogo de São Paulo, que já estavam no top 10 das buscas por culinária, representam as lojas do projeto: o Rica Pancita (Mexicana, 3º lugar) aparece como **Sabor na Mesa** e o Queen's Kitchen (Indiana, 2º lugar) como **Casa Masala** (`LOJAS_PARCEIRAS`, em `cidades.py`). A API devolve o campo `loja` só para eles, e no site só esses dois têm o link “Ver cardápio e pedir”, que abre a página da loja, com as sugestões por associação e o chat. Os demais ficam sem link, porque este é um MVP. Para ver o caminho completo: escolha São Paulo e Mexicana (ou Indiana) na página inicial.
+→ {"ok": true, "cliente": {"id_cliente": 1, "nome": "Tatiane M.", "bairro": "Liberdade", "pedidos": 14, "restaurantes_visitados": 13},
+   "bairro": "Liberdade", "grupos": [
+     {"grupo": "peca_de_novo", "titulo": "Peça de novo", "restaurantes": [
+       {"id_restaurante": 2369, "nome": "Frappê do Dia – Liberdade", "culinaria": "Bebidas", "posicao": 1,
+        "nota_media": 4.82, "quantidade_avaliacoes": null, "pedidos_do_restaurante": 1035, "nota_ponderada": 4.8,
+        "pontos_sinal": 60.0, "pontos_avaliacao": 38.4, "pontuacao": 98.4, "motivo": "Você já fez 2 pedidos aqui", ...}, ...]},
+     {"grupo": "voce_pode_gostar", ...}, {"grupo": "populares_na_regiao", ...}],
+   "calculo": {...}, "limitacoes": [...]}
+```
 
-O catálogo tratado já vem no repositório. Para gerar de novo, coloque o original em `dados/restaurante/restaurants.csv` e execute `python preparar_restaurantes.py`.
+Visitante sem histórico: `{"id_cliente": null, "bairro": "Moema"}` devolve só `populares_na_regiao`, com até 2 restaurantes de Moema.
 
 ## Como executar
 
@@ -386,7 +389,7 @@ cp .env.example .env   # preencha OPENAI_API_KEY (opcional: o cardápio já vem 
 python analise_dados.py
 python gerar_regras.py
 python avaliar.py
-python avaliar_restaurantes.py
+python avaliar_praca.py
 python -m pytest
 python api.py   # API em http://127.0.0.1:8000; documentação das rotas em /docs
 ```
@@ -403,9 +406,11 @@ npm ci
 npm run dev
 ```
 
-Abra [o site local](http://127.0.0.1:5173). A página inicial é a busca de restaurantes do Garfo Certo. Escolha São Paulo e Mexicana (ou Indiana) e clique em **Ver cardápio e pedir** na Sabor na Mesa (ou na Casa Masala). Na página da loja, adicione um prato e clique em **Ver sugestões**. Ao adicionar ou remover itens, a tela atualiza as sugestões com as frases enviadas pela API. Cada loja guarda seu carrinho e a conversa na sessão da aba, e a busca de restaurantes também fica guardada ao voltar. **Nova conversa** limpa o histórico daquela loja. A escolha direta das duas lojas continua em `#/lojas`. Ao trocar de cidade, a culinária escolhida continua se existir na cidade nova; se não existir, a busca volta para todas as culinárias, com aviso. O texto livre só é enviado quando a pessoa para de digitar. A chave da OpenAI fica apenas no backend.
+Abra [o site local](http://127.0.0.1:5173/#/lojas) e escolha a Sabor na Mesa ou a Casa Masala. Na página da loja, adicione um prato e clique em **Ver sugestões**. Ao adicionar ou remover itens, a tela atualiza as sugestões com as frases enviadas pela API. Cada loja guarda seu carrinho e a conversa na sessão da aba. **Nova conversa** limpa o histórico daquela loja. A chave da OpenAI fica apenas no backend.
 
-O site é feito em React com Vite, com um componente por arquivo em `frontend/src/`. A página inicial é a busca de restaurantes, em `garfo/` (`BuscaRestaurantes.jsx`, `Ranking.jsx`, `consulta.js`, `pesos.js` e `garfo.css`, com os estilos escopados na classe `.garfo`). A escolha direta das lojas fica em `Entrada.jsx`. Cada loja fica em `Restaurante.jsx`, com `Cardapio.jsx`, `Pedido.jsx` e `Chat.jsx`. O `useConsulta.js` faz as chamadas à API. As fontes são instaladas pelo npm e servidas pelo próprio site. O código segue a formatação do Prettier: `npm run formatar` formata os arquivos, e `npm run conferir-formato` confere a formatação.
+**Em transição:** a página inicial antiga, a busca de restaurantes em `frontend/src/garfo/`, chama rotas que saíram nesta versão e será substituída pela praça virtual, que vai consumir as rotas `/api/praca/...`. Até lá, as lojas continuam acessíveis por `#/lojas`.
+
+O site é feito em React com Vite, com um componente por arquivo em `frontend/src/`. A escolha direta das lojas fica em `Entrada.jsx`. Cada loja fica em `Restaurante.jsx`, com `Cardapio.jsx`, `Pedido.jsx` e `Chat.jsx`. O `useConsulta.js` faz as chamadas à API. As fontes são instaladas pelo npm e servidas pelo próprio site. O código segue a formatação do Prettier: `npm run formatar` formata os arquivos, e `npm run conferir-formato` confere a formatação.
 
 O Vite encaminha `/api` para `http://127.0.0.1:8000` durante o desenvolvimento. O comando `npm run build` gera o site estático em `frontend/dist/`. Para hospedagem separada, configure o encaminhamento de `/api` ao backend na hospedagem ou defina `VITE_API_BASE` com a origem pública do backend antes do build e inclua a origem do frontend em `ORIGENS_PERMITIDAS`.
 

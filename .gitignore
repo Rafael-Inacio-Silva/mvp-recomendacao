@@ -10,6 +10,8 @@ dados/*/pedidos_limpos.csv
 dados/*/regras.csv
 dados/*/avaliacao.csv
 
+# Catálogo real do Kaggle (351 MB), opcional: só confere que os nomes fictícios não coincidem com restaurantes reais
+dados/restaurante/
 
-# Catálogo de restaurantes recebido (351 MB); o tratado, dados/restaurante/restaurantes.csv, fica no repositório
-dados/restaurante/restaurants.csv
+# Base original da Meituan (Zenodo, CC BY 4.0), usada só para gerar a base fictícia
+dados/meituan/

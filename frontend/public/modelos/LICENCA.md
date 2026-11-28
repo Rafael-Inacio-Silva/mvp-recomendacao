@@ -1,6 +1,6 @@
-# Créditos dos modelos 3D
+# Créditos dos modelos 3D e das texturas
 
-Todos os arquivos desta pasta são publicados sob [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (domínio público).
+Os modelos da Kenney e do Quaternius e a textura da fonte são publicados sob [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (domínio público). As texturas das árvores são próprias do projeto.
 
 ## Kenney
 
@@ -19,6 +19,16 @@ Do repositório [KenneyNL/Starter-Kit-City-Builder](https://github.com/KenneyNL/
 |---|---|---|
 | `arvores/arvore.glb` | árvore de copa redonda | [poly.pizza/m/qZtx0AHhcy](https://poly.pizza/m/qZtx0AHhcy) |
 | `arvores/pinheiro.glb` | pinheiro | [poly.pizza/m/79gmlLnweB](https://poly.pizza/m/79gmlLnweB) |
-| `arvores/texturas/*.webp` | casca, relevo da casca e folhas | vieram dentro dos dois modelos |
 
-As texturas, em 1K, foram convertidas de PNG para webp e separadas dos modelos, para as duas árvores usarem a mesma casca.
+As texturas originais foram separadas dos modelos, para as duas árvores usarem a mesma casca. A geometria e o mapeamento UV não mudaram.
+
+## Texturas das árvores
+
+Criadas para a praça no lugar das originais, em 1K, no formato webp.
+
+| Arquivo em `arvores/texturas/` | Uso na praça |
+|---|---|
+| `casca.webp` | cor do tronco e dos galhos das duas árvores |
+| `casca-relevo.webp` | mapa normal, calculado a partir da casca |
+| `folhas.webp` | folhas da árvore de copa redonda |
+| `folhas-pinheiro.webp` | ramos do pinheiro |

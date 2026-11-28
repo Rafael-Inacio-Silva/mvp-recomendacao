@@ -46,18 +46,21 @@ for (const [distancia, passo] of [
   }
 }
 
-// Folhas com recorte pela transparência, sem precisar ordenar as faces
+// Luz própria das folhas, com a mesma textura: clareia a face contra o sol
+const LUZ_DAS_FOLHAS = 0.08
+
+// Casca e folhas não são metal; folhas com recorte pela transparência, sem ordenar as faces
 function ajustar(material) {
   const novo = material.clone()
+  novo.metalness = 0
   if (material.name.startsWith('Leaves')) {
     novo.transparent = false
     novo.depthWrite = true
     novo.alphaTest = 0.5
     novo.side = DoubleSide
-    // Um pouco de luz própria, para a folhagem não escurecer contra o sol
     novo.emissive.set('#ffffff')
     novo.emissiveMap = novo.map
-    novo.emissiveIntensity = 0.22
+    novo.emissiveIntensity = LUZ_DAS_FOLHAS
   }
   return novo
 }

@@ -1,5 +1,6 @@
 import React from 'react'
-import { BANCO, BANCOS, MESAS, POSTES } from './layout'
+import { BANCOS, MESAS, POSTES } from './layout'
+import Banco from './Banco'
 import Arvores from './Arvores'
 import MaterialDoGramado from './Gramado'
 import { useTexturaRepetida } from './texturas'
@@ -81,28 +82,6 @@ function Mesa({ x, z }) {
           </mesh>
         )
       })}
-    </group>
-  )
-}
-
-function Banco({ x, z }) {
-  const encosto = x < 0 ? 0.32 : -0.32
-  return (
-    <group position={[x, 0, z]}>
-      <mesh position={[0, 0.48, 0]} castShadow receiveShadow>
-        <boxGeometry args={[BANCO.largura, 0.14, BANCO.comprimento]} />
-        <meshStandardMaterial color="#8a5a37" flatShading />
-      </mesh>
-      <mesh position={[encosto, 0.86, 0]} castShadow>
-        <boxGeometry args={[0.12, 0.5, BANCO.comprimento]} />
-        <meshStandardMaterial color="#8a5a37" flatShading />
-      </mesh>
-      {[-0.95, 0.95].map((dz) => (
-        <mesh key={dz} position={[0, 0.21, dz]} castShadow>
-          <boxGeometry args={[BANCO.largura - 0.1, 0.42, 0.14]} />
-          <meshStandardMaterial color="#2c3a33" flatShading />
-        </mesh>
-      ))}
     </group>
   )
 }

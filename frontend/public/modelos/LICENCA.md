@@ -60,3 +60,12 @@ Própria do projeto, em 1K, no formato webp, na pasta `frontend/public/texturas/
 |---|---|
 | `chao.webp` | calçamento de paralelepípedos do piso, repetido a cada 2,5 m |
 | `chao-relevo.webp` | mapa normal, calculado a partir da cor |
+
+## Bancos
+
+Modelo próprio do projeto, montado no código (`Banco.jsx`): as ripas são peças separadas e as laterais de ferro são extrudadas a partir de um desenho próprio, guardado como contornos em `bancoLateral.js`.
+
+| Arquivo em `frontend/public/texturas/` | Uso na praça |
+|---|---|
+| `madeira.webp` | cor das ripas envernizadas |
+| `madeira-relevo.webp` | mapa normal, calculado a partir da cor |

@@ -51,3 +51,12 @@ Próprias do projeto, em 1K, no formato webp, na pasta `frontend/public/texturas
 | `pedra.webp` | base e bacia da fonte, repetida a cada 1 m |
 | `anel.webp` | calçamento do anel em volta da fonte, repetido a cada 2 m |
 | `pedra-relevo.webp`, `anel-relevo.webp` | mapas normais, calculados a partir das cores |
+
+## Textura do chão
+
+Própria do projeto, em 1K, no formato webp, na pasta `frontend/public/texturas/`.
+
+| Arquivo | Uso na praça |
+|---|---|
+| `chao.webp` | calçamento de paralelepípedos do piso, repetido a cada 2,5 m |
+| `chao-relevo.webp` | mapa normal, calculado a partir da cor |

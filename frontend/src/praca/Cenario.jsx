@@ -1,9 +1,7 @@
-import React, { useEffect } from 'react'
-import { RepeatWrapping } from 'three'
+import React from 'react'
 import { BANCO, BANCOS, MESAS, POSTES } from './layout'
 import Arvores from './Arvores'
 import MaterialDoGramado from './Gramado'
-import { useTextura } from './textura'
 import { useTexturaRepetida } from './texturas'
 import Fonte from './Fonte'
 
@@ -14,31 +12,13 @@ function CalcamentoDoAnel() {
 }
 
 function Piso() {
-  // Pedras em dois tons, repetidas pelo chão
-  const textura = useTextura(
-    256,
-    256,
-    (ctx) => {
-      const tons = ['#cdbfa6', '#c3b49a', '#d3c6ae', '#bfb197']
-      ctx.fillStyle = '#a99c85'
-      ctx.fillRect(0, 0, 256, 256)
-      for (let i = 0; i < 16; i++) {
-        ctx.fillStyle = tons[(i * 7 + Math.floor(i / 4)) % tons.length]
-        ctx.fillRect((i % 4) * 64 + 2, Math.floor(i / 4) * 64 + 2, 60, 60)
-      }
-    },
-    'piso',
-  )
-  useEffect(() => {
-    textura.wrapS = textura.wrapT = RepeatWrapping
-    textura.repeat.set(8, 8)
-    textura.needsUpdate = true
-  }, [textura])
+  // Paralelepípedos: o piso de 40 m recebe uma repetição a cada 2,5 m
+  const calcamento = useTexturaRepetida('chao', 16)
   return (
     <>
       <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[40, 40]} />
-        <meshStandardMaterial map={textura} />
+        <meshStandardMaterial {...calcamento} metalness={0} roughness={1} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.03, 0]} receiveShadow>
         <planeGeometry args={[160, 160]} />

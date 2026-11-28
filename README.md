@@ -446,7 +446,7 @@ O site é feito em React com Vite, com um componente por arquivo em `frontend/sr
 | `PainelShopping.jsx`, `PainelClube.jsx`, `Painel.jsx` | janelas de recomendações e de cupons |
 | `placas.js`, `useRecomendacoes.js`, `formato.js` | dados das placas, consulta de recomendações e formato dos números |
 
-A praça é carregada à parte, então as páginas das lojas não baixam o Three.js. A fonte é um modelo 3D da [Kenney](https://kenney.nl) e as árvores são do [Quaternius](https://quaternius.com), todos sob licença CC0; as texturas das árvores, do gramado e da fonte são próprias do projeto ([créditos](frontend/public/modelos/LICENCA.md)); o restante da cena é montado no código. As árvores repetidas são desenhadas em grupo (*instancing*).
+A praça é carregada à parte, então as páginas das lojas não baixam o Three.js. A fonte é um modelo 3D da [Kenney](https://kenney.nl) e as árvores são do [Quaternius](https://quaternius.com), todos sob licença CC0; as texturas das árvores, do gramado, da fonte e do chão são próprias do projeto ([créditos](frontend/public/modelos/LICENCA.md)); o restante da cena é montado no código. As árvores repetidas são desenhadas em grupo (*instancing*).
 
 As fontes de texto são instaladas pelo npm e servidas pelo próprio site. O código segue a formatação do Prettier: `npm run formatar` formata os arquivos, e `npm run conferir-formato` confere a formatação.
 

@@ -1,6 +1,6 @@
 # Créditos dos modelos 3D e das texturas
 
-Os modelos do Quaternius são publicados sob [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (domínio público). A fonte, os bancos e as texturas são próprios do projeto.
+Os modelos do Quaternius são publicados sob [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (domínio público). A fonte, os bancos, as mesas, os postes e as texturas são próprios do projeto.
 
 ## Quaternius
 
@@ -63,3 +63,9 @@ Modelo próprio do projeto, montado no código (`Banco.jsx`): as ripas são peç
 |---|---|
 | `madeira.webp` | cor das ripas envernizadas |
 | `madeira-relevo.webp` | mapa normal, calculado a partir da cor |
+
+## Mesas, banquinhos e postes
+
+Modelos próprios do projeto, montados no código. As pernas de ferro (`Mesa.jsx`) são extrudadas a partir de desenhos próprios, guardados em `pernas.js`, e usam a mesma madeira dos bancos. A coluna do poste (`Poste.jsx`) é torneada a partir do perfil em `postePerfil.js`; a lanterna é feita no código.
+
+Os tufos de grama e as flores em volume (`Tufos.jsx`) também são feitos no código.

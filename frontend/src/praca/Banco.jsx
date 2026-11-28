@@ -1,12 +1,10 @@
 import React, { useEffect, useMemo } from 'react'
-import { ExtrudeGeometry, Path, Shape, Vector2 } from 'three'
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import { CONTORNO, VAOS } from './bancoLateral'
+import { extrudar, FERRO } from './ferro'
 import { BANCO } from './layout'
 import { useTexturaRepetida } from './texturas'
 
-const ESPESSURA = 0.05
-const CHANFRO = 0.012
 // As laterais ficam um pouco para dentro das pontas das ripas
 const AFASTAMENTO = BANCO.comprimento / 2 - 0.12
 
@@ -19,21 +17,6 @@ const ENCOSTO = [
   [0.224, 0.797, -0.27],
   [0.253, 0.895, -0.36],
 ]
-
-function criarLateral() {
-  const pontos = (lista) => lista.map(([x, y]) => new Vector2(x, y))
-  const forma = new Shape(pontos(CONTORNO))
-  forma.holes = VAOS.map((vao) => new Path(pontos(vao)))
-  const geometria = new ExtrudeGeometry(forma, {
-    depth: ESPESSURA,
-    bevelThickness: CHANFRO,
-    bevelSize: 0.004,
-    bevelOffset: -0.004,
-    bevelSegments: 2,
-  })
-  geometria.translate(0, 0, -ESPESSURA / 2)
-  return geometria
-}
 
 // Ripa com cantos arredondados; os veios acompanham o comprimento, em metros
 function criarRipa(largura, altura, indice) {
@@ -53,7 +36,7 @@ function criarRipa(largura, altura, indice) {
 
 export default function Banco({ x, z }) {
   const madeira = useTexturaRepetida('madeira', 1.4)
-  const lateral = useMemo(criarLateral, [])
+  const lateral = useMemo(() => extrudar(CONTORNO, VAOS, 0.05, 0.012), [])
   const ripas = useMemo(
     () => [
       ...ASSENTO.map(([px, py], i) => ({
@@ -82,7 +65,7 @@ export default function Banco({ x, z }) {
     <group position={[x, 0, z]} rotation={[0, x < 0 ? Math.PI : 0, 0]}>
       {[-AFASTAMENTO, AFASTAMENTO].map((dz) => (
         <mesh key={dz} geometry={lateral} position={[0, 0, dz]} castShadow receiveShadow>
-          <meshStandardMaterial color="#25302b" metalness={0.35} roughness={0.55} />
+          <meshStandardMaterial {...FERRO} />
         </mesh>
       ))}
       {ripas.map((ripa, i) => (

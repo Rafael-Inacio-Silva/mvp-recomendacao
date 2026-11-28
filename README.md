@@ -442,12 +442,14 @@ O site é feito em React com Vite, com um componente por arquivo em `frontend/sr
 | `Cena.jsx`, `Cenario.jsx`, `Arvores.jsx`, `Gramado.jsx`, `Fachada.jsx`, `textura.js`, `texturas.js` | cena 3D, árvores, gramado, placas, letreiros e texturas |
 | `Fonte.jsx`, `fontePerfil.js`, `fonteMedidas.js`, `Agua.jsx` | fonte torneada em pedra, com friso, duas taças, arcos e cascatas animados |
 | `Banco.jsx`, `bancoLateral.js` | bancos com ripas de madeira e laterais de ferro |
+| `Mesa.jsx`, `pernas.js`, `Poste.jsx`, `postePerfil.js` | mesas, banquinhos e postes de ferro |
+| `Tufos.jsx`, `ferro.js`, `torno.js` | grama e flores em volume; geometria das peças de ferro e das peças torneadas |
 | `Jogador.jsx`, `Joystick.jsx` | câmera em primeira pessoa, teclado, mouse e toque |
 | `layout.js`, `colisao.js` | posições dos objetos e colisão no plano do chão |
 | `PainelShopping.jsx`, `PainelClube.jsx`, `Painel.jsx` | janelas de recomendações e de cupons |
 | `placas.js`, `useRecomendacoes.js`, `formato.js` | dados das placas, consulta de recomendações e formato dos números |
 
-A praça é carregada à parte, então as páginas das lojas não baixam o Three.js. As árvores são do [Quaternius](https://quaternius.com), sob licença CC0; a fonte, os bancos e as texturas são próprios do projeto ([créditos](frontend/public/modelos/LICENCA.md)); o restante da cena é montado no código. As árvores repetidas são desenhadas em grupo (*instancing*).
+A praça é carregada à parte, então as páginas das lojas não baixam o Three.js. As árvores são do [Quaternius](https://quaternius.com), sob licença CC0; a fonte, os móveis, os postes e as texturas são próprios do projeto ([créditos](frontend/public/modelos/LICENCA.md)); o restante da cena é montado no código. As árvores repetidas são desenhadas em grupo (*instancing*).
 
 As fontes de texto são instaladas pelo npm e servidas pelo próprio site. O código segue a formatação do Prettier: `npm run formatar` formata os arquivos, e `npm run conferir-formato` confere a formatação.
 

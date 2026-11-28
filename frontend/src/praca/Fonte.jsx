@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo } from 'react'
-import { Color, LatheGeometry, Vector2 } from 'three'
-import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
+import { Color } from 'three'
+import { tornear } from './torno'
 import { PERFIL } from './fontePerfil'
 import { FONTE } from './layout'
 import { useTexturaRepetida } from './texturas'
@@ -40,26 +40,6 @@ const PAREDE = [
   [BACIA.interno, 0.34],
   [0, 0.34],
 ]
-
-// Gira o perfil em volta do eixo; a textura é medida em metros ao longo dele
-function tornear(perfil, lados, voltas, giro = 0) {
-  const pontos = perfil.map(([r, y]) => new Vector2(r, y))
-  const lisa = new LatheGeometry(pontos, lados, giro)
-  const percurso = [0]
-  for (let j = 1; j < pontos.length; j++) {
-    percurso.push(percurso[j - 1] + pontos[j].distanceTo(pontos[j - 1]))
-  }
-  const uv = lisa.getAttribute('uv')
-  for (let i = 0; i <= lados; i++) {
-    for (let j = 0; j < pontos.length; j++) {
-      uv.setXY(i * pontos.length + j, (i / lados) * voltas, percurso[j])
-    }
-  }
-  // Mantém as quinas das molduras e do octógono marcadas
-  const marcada = toCreasedNormals(lisa, Math.PI / 5)
-  lisa.dispose()
-  return marcada
-}
 
 function Pedra({ textura, tom = CREME }) {
   return <meshStandardMaterial {...textura} color={tom} metalness={0} roughness={0.85} />

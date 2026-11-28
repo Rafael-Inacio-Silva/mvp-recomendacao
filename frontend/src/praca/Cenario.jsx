@@ -2,6 +2,9 @@ import React, { useEffect, useMemo } from 'react'
 import { RingGeometry, Vector2 } from 'three'
 import { BANCOS, FONTE, MESAS, POSTES } from './layout'
 import Banco from './Banco'
+import Mesa from './Mesa'
+import Poste from './Poste'
+import Tufos from './Tufos'
 import Arvores from './Arvores'
 import MaterialDoGramado from './Gramado'
 import { useTexturaRepetida } from './texturas'
@@ -66,64 +69,13 @@ function Piso() {
   )
 }
 
-function Poste({ x, z }) {
-  return (
-    <group position={[x, 0, z]}>
-      <mesh position={[0, 0.18, 0]} castShadow>
-        <cylinderGeometry args={[0.2, 0.26, 0.36, 8]} />
-        <meshStandardMaterial color="#2c3a33" flatShading />
-      </mesh>
-      <mesh position={[0, 1.8, 0]} castShadow>
-        <cylinderGeometry args={[0.07, 0.09, 3.2, 6]} />
-        <meshStandardMaterial color="#2c3a33" flatShading />
-      </mesh>
-      <mesh position={[0, 3.55, 0]}>
-        <dodecahedronGeometry args={[0.28]} />
-        <meshStandardMaterial color="#fff0c2" emissive="#ffc861" emissiveIntensity={1.4} />
-      </mesh>
-      <mesh position={[0, 3.88, 0]}>
-        <coneGeometry args={[0.36, 0.24, 6]} />
-        <meshStandardMaterial color="#2c3a33" flatShading />
-      </mesh>
-      <pointLight position={[0, 3.4, 0]} color="#ffc978" intensity={9} distance={10} />
-    </group>
-  )
-}
-
-function Mesa({ x, z }) {
-  return (
-    <group position={[x, 0, z]}>
-      <mesh position={[0, 0.78, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.7, 0.7, 0.08, 10]} />
-        <meshStandardMaterial color="#8a5a37" flatShading />
-      </mesh>
-      <mesh position={[0, 0.39, 0]} castShadow>
-        <cylinderGeometry args={[0.08, 0.14, 0.76, 6]} />
-        <meshStandardMaterial color="#3b3f3a" flatShading />
-      </mesh>
-      {[0, 1, 2].map((i) => {
-        const angulo = (i * Math.PI * 2) / 3
-        return (
-          <mesh
-            key={i}
-            position={[Math.cos(angulo) * 0.95, 0.25, Math.sin(angulo) * 0.95]}
-            castShadow
-          >
-            <cylinderGeometry args={[0.24, 0.2, 0.5, 8]} />
-            <meshStandardMaterial color="#c8643c" flatShading />
-          </mesh>
-        )
-      })}
-    </group>
-  )
-}
-
 export default function Cenario() {
   return (
     <>
       <Piso />
       <Fonte />
       <Arvores />
+      <Tufos />
       {POSTES.map(([x, z]) => (
         <Poste key={x + ',' + z} x={x} z={z} />
       ))}

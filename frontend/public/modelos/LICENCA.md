@@ -1,15 +1,6 @@
 # Créditos dos modelos 3D e das texturas
 
-Os modelos da Kenney e do Quaternius e a textura da fonte são publicados sob [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (domínio público). As texturas das árvores são próprias do projeto.
-
-## Kenney
-
-Do repositório [KenneyNL/Starter-Kit-City-Builder](https://github.com/KenneyNL/Starter-Kit-City-Builder), de [Kenney](https://kenney.nl).
-
-| Arquivo | Uso na praça |
-|---|---|
-| `pavement-fountain.glb` | base e bacia da fonte no centro |
-| `Textures/colormap.png` | paleta que o modelo referencia; a praça aplica as texturas próprias por cima |
+Os modelos do Quaternius são publicados sob [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (domínio público). A fonte, os bancos e as texturas são próprios do projeto.
 
 ## Quaternius
 
@@ -42,15 +33,18 @@ Própria do projeto, em 1K, no formato webp, na pasta `frontend/public/texturas/
 | `gramado.webp` | cor do gramado de fora e dos canteiros, repetida a cada 2 m |
 | `gramado-relevo.webp` | mapa normal, calculado a partir da cor |
 
-## Texturas da fonte
+## Fonte
 
-Próprias do projeto, em 1K, no formato webp, na pasta `frontend/public/texturas/`. As coordenadas de textura da base e da bacia são calculadas no código (`Fonte.jsx`), sem alterar o arquivo do modelo. A água, os jatos e o bico são feitos no código, no lugar do bloco central do modelo.
+Modelo próprio do projeto, montado no código (`Fonte.jsx`): degraus e bacia octogonal torneados, e a coluna com duas taças torneada a partir de um desenho próprio, guardado como perfil em `fontePerfil.js`. A água, os arcos e as cascatas também são feitos no código (`Agua.jsx`).
+
+As texturas ficam em `frontend/public/texturas/`, no formato webp.
 
 | Arquivo | Uso na praça |
 |---|---|
-| `pedra.webp` | base e bacia da fonte, repetida a cada 1 m |
-| `anel.webp` | calçamento do anel em volta da fonte, repetido a cada 2 m |
-| `pedra-relevo.webp`, `anel-relevo.webp` | mapas normais, calculados a partir das cores |
+| `pedra.webp` | degraus, bacia, coluna e meio-fio, repetida a cada 1 m |
+| `friso.webp` | friso esculpido em cada face da bacia |
+| `anel.webp` | mosaico em volta da fonte, em cinco voltas inteiras |
+| `pedra-relevo.webp`, `friso-relevo.webp`, `anel-relevo.webp` | mapas normais, calculados a partir das cores |
 
 ## Textura do chão
 

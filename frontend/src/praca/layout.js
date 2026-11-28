@@ -54,8 +54,8 @@ export const saida = (fachada) => {
 
 export const INICIO = { x: 0, z: 9.5, giro: 0 }
 
-// A fonte é achatada na altura para não esconder as fachadas
-export const FONTE = { escala: [5.6, 3.1, 5.6], raio: 2.8 }
+// Raio do degrau de baixo da fonte, que também é o limite da colisão
+export const FONTE = { raio: 2.8 }
 export const CANTEIROS = [
   [-12.5, -12.5],
   [12.5, -12.5],

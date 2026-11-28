@@ -1,56 +1,115 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { CanvasTexture, Object3D, RepeatWrapping, Vector3 } from 'three'
+import { BACIA, TACAS } from './fonteMedidas'
 
-// Água da fonte feita no código: superfície com ondas, jatos em gotas e anéis onde elas caem
-const NIVEL = 0.597
-const RAIO_AGUA = 1.52
-const BICO = 0.98
+// Água da fonte feita no código: superfícies com ondas, jatos, cascatas e anéis onde a água cai
 const GRAVIDADE = 5.5
+const [GRANDE, PEQUENA] = TACAS
 
 const sorteio = (n) => {
   const valor = Math.sin(n * 91.7) * 43758.5453
   return valor - Math.floor(valor)
 }
 
-// Cada jato é uma parábola: velocidade para fora, velocidade para cima e abertura das gotas
-const ARCOS = 8
-const JATOS = [
-  ...Array.from({ length: ARCOS }, (_, i) => ({
-    angulo: ((i + 0.5) / ARCOS) * Math.PI * 2,
-    origem: 0.13,
-    alcance: 1.02,
-    subida: 2.55,
-    abertura: 0.035,
-    gotas: 90,
-  })),
-  { angulo: 0, origem: 0, alcance: 0, subida: 3.2, abertura: 0.22, gotas: 240 },
+// Cada fio é uma parábola que sai de um raio da fonte; velocidade positiva vai para fora
+const ARCOS = {
+  fios: 8,
+  gotas: 70,
+  raio: 1.8,
+  altura: 0.9,
+  fim: BACIA.nivel,
+  fora: -0.62,
+  subida: 2.3,
+  espessura: 0.013,
+}
+const FLUXOS = [
+  ARCOS,
+  // Cascata da taça grande para a bacia
+  {
+    fios: 28,
+    gotas: 30,
+    raio: 0.98,
+    altura: 1.775,
+    fim: BACIA.nivel,
+    fora: 0.34,
+    subida: 0.15,
+    espessura: 0.01,
+  },
+  // Cascata da taça pequena para a taça grande
+  {
+    fios: 16,
+    gotas: 24,
+    raio: 0.4,
+    altura: 2.4,
+    fim: GRANDE.nivel,
+    fora: 0.3,
+    subida: 0.12,
+    espessura: 0.008,
+  },
+]
+// Esguicho do topo, que se abre e cai na taça pequena
+const ESGUICHO = { gotas: 150, altura: 2.88, fim: PEQUENA.nivel, subida: 1.45, abertura: 0.3 }
+
+// Tempo até a gota chegar à altura final
+const duracao = (subida, queda) =>
+  (subida + Math.sqrt(subida * subida + 2 * GRAVIDADE * queda)) / GRAVIDADE
+
+// Direção de cada arco, no meio das faces e das quinas do octógono
+const anguloDo = (i, total) => ((i + 0.5) / total) * Math.PI * 2
+
+function gota(angulo, raio, altura, fim, fora, subida, fase, espessura) {
+  return {
+    x: Math.cos(angulo) * raio,
+    y: altura,
+    z: Math.sin(angulo) * raio,
+    vx: Math.cos(angulo) * fora,
+    vz: Math.sin(angulo) * fora,
+    vy: subida,
+    voo: duracao(subida, altura - fim),
+    fase,
+    espessura,
+  }
+}
+
+const GOTAS = [
+  ...FLUXOS.flatMap((f, j) =>
+    Array.from({ length: f.fios * f.gotas }, (_, n) => {
+      const fio = Math.floor(n / f.gotas)
+      const semente = j * 10000 + n + 1
+      return gota(
+        anguloDo(fio, f.fios) + (sorteio(semente) - 0.5) * 0.025,
+        f.raio,
+        f.altura,
+        f.fim,
+        f.fora * (0.96 + sorteio(semente + 0.2) * 0.08),
+        f.subida * (0.98 + sorteio(semente + 0.4) * 0.04),
+        ((n % f.gotas) + sorteio(semente + 0.6) * 0.8) / f.gotas + sorteio(fio),
+        f.espessura * (0.75 + sorteio(semente + 0.8) * 0.5),
+      )
+    }),
+  ),
+  ...Array.from({ length: ESGUICHO.gotas }, (_, n) =>
+    gota(
+      sorteio(n + 1) * Math.PI * 2,
+      0,
+      ESGUICHO.altura,
+      ESGUICHO.fim,
+      sorteio(n + 1.2) * ESGUICHO.abertura,
+      ESGUICHO.subida * (0.9 + sorteio(n + 1.4) * 0.15),
+      n / ESGUICHO.gotas,
+      0.008 + sorteio(n + 1.6) * 0.008,
+    ),
+  ),
 ]
 
-// Tempo até a gota voltar à superfície
-const duracao = (subida) =>
-  (subida + Math.sqrt(subida * subida + 2 * GRAVIDADE * (BICO - NIVEL))) / GRAVIDADE
-
-const GOTAS = JATOS.flatMap((jato, j) =>
-  Array.from({ length: jato.gotas }, (_, i) => {
-    const n = j * 1000 + i + 1
-    const voo = duracao(jato.subida)
-    const alcance = jato.alcance / voo
-    const direcao = jato.alcance ? jato.angulo : sorteio(n) * Math.PI * 2
-    // No jato central, a abertura espalha as gotas em todas as direções
-    const fora = alcance + (jato.alcance ? 0 : sorteio(n + 0.2) * jato.abertura)
-    const desvio = jato.alcance ? (sorteio(n + 0.4) - 0.5) * jato.abertura * 2 : 0
-    const subida = jato.subida * (0.97 + sorteio(n + 0.6) * 0.06)
-    return {
-      x: Math.cos(direcao) * jato.origem,
-      z: Math.sin(direcao) * jato.origem,
-      vx: Math.cos(direcao + desvio) * fora,
-      vz: Math.sin(direcao + desvio) * fora,
-      vy: subida,
-      voo: duracao(subida),
-      fase: (i + sorteio(n + 0.8) * 0.8) / jato.gotas,
-      raio: 0.012 + sorteio(n + 1) * 0.012,
-    }
+// Onde cada fio toca a água
+const alcance = (f) => f.raio + f.fora * duracao(f.subida, f.altura - f.fim)
+const RESPINGOS = FLUXOS.flatMap((f) =>
+  Array.from({ length: Math.min(f.fios, 14) }, (_, i) => {
+    const angulo = anguloDo(i, Math.min(f.fios, 14))
+    const raio = alcance(f)
+    return [Math.cos(angulo) * raio, f.fim + 0.006, Math.sin(angulo) * raio]
   }),
 )
 
@@ -63,12 +122,12 @@ function Jatos({ parado }) {
   function posicionar(tempo) {
     GOTAS.forEach((g, i) => {
       const t = ((tempo / g.voo + g.fase) % 1) * g.voo
-      apoio.position.set(g.x + g.vx * t, BICO + g.vy * t - (GRAVIDADE * t * t) / 2, g.z + g.vz * t)
+      apoio.position.set(g.x + g.vx * t, g.y + g.vy * t - (GRAVIDADE * t * t) / 2, g.z + g.vz * t)
       // A gota se alonga na direção do movimento
       sentido.set(g.vx, g.vy - GRAVIDADE * t, g.vz)
       const rapidez = sentido.length()
       apoio.quaternion.setFromUnitVectors(acima, sentido.normalize())
-      apoio.scale.set(g.raio, g.raio * (1.2 + rapidez * 1.1), g.raio)
+      apoio.scale.set(g.espessura, g.espessura * (1.6 + rapidez * 1.7), g.espessura)
       apoio.updateMatrix()
       malha.current.setMatrixAt(i, apoio.matrix)
     })
@@ -86,39 +145,25 @@ function Jatos({ parado }) {
   )
 }
 
-// Anéis que se abrem onde cada arco toca a água
+// Anéis que se abrem onde a água cai
 function Respingos({ parado }) {
   const grupo = useRef(null)
   useFrame(({ clock }) => {
     if (parado) return
     grupo.current.children.forEach((anel, i) => {
       const t = (clock.elapsedTime * 1.3 + i * 0.37) % 1
-      anel.scale.setScalar(0.05 + t * 0.24)
-      anel.material.opacity = (1 - t) * 0.55
+      anel.scale.setScalar(0.03 + t * 0.13)
+      anel.material.opacity = (1 - t) * 0.5
     })
   })
   return (
     <group ref={grupo}>
-      {JATOS.slice(0, ARCOS).flatMap((jato, i) =>
-        [0, 1].map((k) => {
-          const distancia = jato.origem + jato.alcance
-          return (
-            <mesh
-              key={i + '-' + k}
-              position={[
-                Math.cos(jato.angulo) * distancia,
-                NIVEL + 0.008,
-                Math.sin(jato.angulo) * distancia,
-              ]}
-              rotation={[-Math.PI / 2, 0, 0]}
-              scale={0.15}
-            >
-              <ringGeometry args={[0.72, 1, 18]} />
-              <meshBasicMaterial color="#f2fcff" transparent opacity={0.3} depthWrite={false} />
-            </mesh>
-          )
-        }),
-      )}
+      {RESPINGOS.map((posicao, i) => (
+        <mesh key={i} position={posicao} rotation={[-Math.PI / 2, 0, 0]} scale={0.09}>
+          <ringGeometry args={[0.72, 1, 18]} />
+          <meshBasicMaterial color="#f2fcff" transparent opacity={0.3} depthWrite={false} />
+        </mesh>
+      ))}
     </group>
   )
 }
@@ -159,7 +204,13 @@ function criarOndas() {
   return textura
 }
 
-function Superficie({ parado }) {
+// A bacia é octogonal; as taças são redondas
+const SUPERFICIES = [
+  { nivel: BACIA.nivel, raio: BACIA.interno - 0.005, lados: 8, giro: BACIA.giro },
+  ...TACAS.map(({ nivel, agua }) => ({ nivel, raio: agua, lados: 48, giro: 0 })),
+]
+
+function Superficies({ parado }) {
   const ondas = useMemo(criarOndas, [])
   useEffect(() => () => ondas.dispose(), [ondas])
   useFrame((_, delta) => {
@@ -167,9 +218,9 @@ function Superficie({ parado }) {
     ondas.offset.x = (ondas.offset.x + delta * 0.035) % 1
     ondas.offset.y = (ondas.offset.y + delta * 0.022) % 1
   })
-  return (
-    <mesh position={[0, NIVEL, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-      <circleGeometry args={[RAIO_AGUA, 8]} />
+  return SUPERFICIES.map(({ nivel, raio, lados, giro }) => (
+    <mesh key={nivel} position={[0, nivel, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+      <circleGeometry args={[raio, lados, giro]} />
       <meshStandardMaterial
         color="#4f9aa8"
         emissive="#1d4f5c"
@@ -180,7 +231,7 @@ function Superficie({ parado }) {
         roughness={0.18}
       />
     </mesh>
-  )
+  ))
 }
 
 export default function Agua() {
@@ -188,12 +239,25 @@ export default function Agua() {
   const parado = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, [])
   return (
     <>
-      <Superficie parado={parado} />
-      {/* Bico de pedra de onde saem os jatos */}
-      <mesh position={[0, (NIVEL + BICO) / 2 - 0.02, 0]} castShadow>
-        <cylinderGeometry args={[0.15, 0.24, BICO - NIVEL, 8]} />
-        <meshStandardMaterial color="#b9b0a4" roughness={0.9} flatShading />
-      </mesh>
+      <Superficies parado={parado} />
+      {/* Bicos de bronze de onde saem os arcos da bacia */}
+      {Array.from({ length: ARCOS.fios }, (_, i) => {
+        const angulo = anguloDo(i, ARCOS.fios)
+        return (
+          <mesh
+            key={i}
+            position={[
+              Math.cos(angulo) * ARCOS.raio,
+              (BACIA.nivel + ARCOS.altura) / 2 - 0.02,
+              Math.sin(angulo) * ARCOS.raio,
+            ]}
+            castShadow
+          >
+            <cylinderGeometry args={[0.028, 0.045, ARCOS.altura - BACIA.nivel + 0.04, 10]} />
+            <meshStandardMaterial color="#6f5a38" metalness={0.45} roughness={0.5} />
+          </mesh>
+        )
+      })}
       <Jatos parado={parado} />
       <Respingos parado={parado} />
     </>

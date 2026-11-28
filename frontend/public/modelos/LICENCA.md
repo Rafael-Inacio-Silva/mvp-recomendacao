@@ -35,7 +35,7 @@ Própria do projeto, em 1K, no formato webp, na pasta `frontend/public/texturas/
 
 ## Fonte
 
-Modelo próprio do projeto, montado no código (`Fonte.jsx`): degraus e bacia octogonal torneados, e a coluna com duas taças torneada a partir de um desenho próprio, guardado como perfil em `fontePerfil.js`. A água, os arcos e as cascatas também são feitos no código (`Agua.jsx`).
+Modelo próprio do projeto, montado no código (`Fonte.jsx`): degraus e bacia octogonal torneados, e a coluna com duas taças torneada a partir de um desenho próprio, guardado como perfil em `fontePerfil.js`. A água também é feita no código (`Agua.jsx` e `aguaShaders.js`): superfície transparente que reflete o panorama do céu, filetes, respingos, moedas e a rede de luz no fundo.
 
 As texturas ficam em `frontend/public/texturas/`, no formato webp.
 

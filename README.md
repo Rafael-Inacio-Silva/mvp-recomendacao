@@ -440,7 +440,7 @@ O site é feito em React com Vite, com um componente por arquivo em `frontend/sr
 |---|---|
 | `Praca.jsx` | página, topo, tela de entrada e abertura dos painéis |
 | `Cena.jsx`, `Cenario.jsx`, `Arvores.jsx`, `Gramado.jsx`, `Fachada.jsx`, `textura.js`, `texturas.js` | cena 3D, árvores, gramado, fachadas e texturas |
-| `Fonte.jsx`, `fontePerfil.js`, `fonteMedidas.js`, `Agua.jsx` | fonte torneada em pedra, com friso, duas taças, arcos e cascatas animados |
+| `Fonte.jsx`, `fontePerfil.js`, `fonteMedidas.js`, `Agua.jsx`, `aguaShaders.js` | fonte torneada em pedra, com friso e duas taças; água transparente, com arcos, cascatas e ondas animados |
 | `Banco.jsx`, `bancoLateral.js` | bancos com ripas de madeira e laterais de ferro |
 | `Mesa.jsx`, `pernas.js`, `Poste.jsx`, `postePerfil.js` | mesas, banquinhos e postes de ferro |
 | `Tufos.jsx`, `ferro.js`, `torno.js` | grama e flores em volume; geometria das peças de ferro e das peças torneadas |

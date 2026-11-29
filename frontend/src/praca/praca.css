@@ -31,27 +31,11 @@
 .topoPraca .palavra {
   font-size: 1.4rem;
 }
-.topoPraca label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-  font-weight: 650;
-}
-.topoPraca select {
-  min-width: 0;
-  max-width: 270px;
-  padding: 5px 8px;
-  font: inherit;
-  font-weight: 400;
-  background: white;
-  border: 1px solid var(--linha);
-  border-radius: 8px;
-}
-.topoPraca a {
-  color: var(--barro);
-  font-weight: 650;
+.topoPraca .bairroPraca {
   white-space: nowrap;
+}
+.topoPraca .bairroPraca strong {
+  font-weight: 650;
 }
 
 /* Elementos sobre a cena */
@@ -675,14 +659,9 @@ dialog.totem.shopping {
     gap: 6px 8px;
     padding: 8px 10px;
   }
-  .topoPraca label,
   .topoPraca .quem {
     order: 1;
     flex: 1 1 100%;
-  }
-  .topoPraca select {
-    flex: 1;
-    max-width: none;
   }
   .topoPraca .palavra {
     font-size: 1.15rem;

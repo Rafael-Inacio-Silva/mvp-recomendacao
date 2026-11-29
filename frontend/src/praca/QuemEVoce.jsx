@@ -37,7 +37,7 @@ function Pessoa({ pessoa, ultima, escolher }) {
             )}
           </small>
         ) : (
-          <small>Vê os mais pedidos do bairro</small>
+          <small>Vê os mais pedidos de {pessoa.bairro}</small>
         )}
       </button>
     </li>
@@ -66,9 +66,6 @@ export default function QuemEVoce({ pessoas, estado, repetir, ultimo, escolher }
             />
           ))}
         </ul>
-        <a className="link" href="#/lojas">
-          Ver lojas em lista
-        </a>
       </div>
     </div>
   )

@@ -19,7 +19,7 @@ import './praca.css'
 const CHAVE = 'garfo:praca'
 const RESTAURANTES = ['mexicano', 'indiano']
 
-function Topo({ pessoa, bairros, bairro, escolherBairro, trocarDePessoa }) {
+function Topo({ pessoa, bairro, trocarDePessoa }) {
   return (
     <header className="topoPraca">
       <span className="palavra">
@@ -32,24 +32,11 @@ function Topo({ pessoa, bairros, bairro, escolherBairro, trocarDePessoa }) {
           <button onClick={trocarDePessoa}>Trocar</button>
         </span>
       )}
-      <label>
-        Bairro
-        <select
-          value={bairro || ''}
-          onChange={(evento) => {
-            escolherBairro(evento.target.value)
-            // Solta o foco do seletor para o WASD voltar a andar
-            evento.target.blur()
-          }}
-        >
-          {bairros.map((b) => (
-            <option key={b.bairro} value={b.bairro}>
-              {b.bairro}
-            </option>
-          ))}
-        </select>
-      </label>
-      <a href="#/lojas">Ver lojas em lista</a>
+      {bairro && (
+        <span className="bairroPraca">
+          Bairro <strong>{bairro}</strong>
+        </span>
+      )}
     </header>
   )
 }
@@ -59,7 +46,6 @@ export default function Praca() {
   // Depois de recarregar a página, a tela "Quem é você?" volta a aparecer
   const [entrou, setEntrou] = useState(jaEscolheu)
   const perfil = usePerfil()
-  const [bairroEscolhido, setBairroEscolhido] = useState(salvo.bairro)
   const [perto, setPerto] = useState(null)
   const [aberto, setAberto] = useState(null)
   const [saindo, setSaindo] = useState(false)
@@ -72,7 +58,6 @@ export default function Praca() {
   const area = useRef(null)
 
   const [exemplos, repetirExemplos] = useConsulta('praca/clientes-exemplo')
-  const [bairros, repetirBairros] = useConsulta('praca/bairros')
   const [lojas, repetirLojas] = useConsulta('praca/lojas')
   const [cupons, repetirCupons] = useConsulta('cupons')
 
@@ -80,7 +65,8 @@ export default function Praca() {
   // O elenco já separa quem é jogável de quem será NPC
   const elenco = montarElenco(listaExemplos, perfil)
   const cliente = elenco.jogador
-  const bairro = bairroEscolhido || cliente?.bairro
+  // Cada pessoa fica no próprio bairro
+  const bairro = cliente?.bairro
   const [recomendacoes, repetirRecomendacoes] = useRecomendacoes(
     Boolean(cliente),
     cliente?.id_cliente ?? null,
@@ -92,12 +78,9 @@ export default function Praca() {
     [lojas.dados, recomendacoes.dados, cupons.dados],
   )
 
-  const salvar = useCallback(
-    (extra) => {
-      gravarSessao(CHAVE, { bairro: bairroEscolhido, posicao: posicao.current, ...extra })
-    },
-    [bairroEscolhido],
-  )
+  const salvar = useCallback(() => {
+    gravarSessao(CHAVE, { posicao: posicao.current })
+  }, [])
 
   // Guarda a posição ao sair da praça e ao recarregar a página
   useEffect(() => {
@@ -172,7 +155,6 @@ export default function Praca() {
     // Outra pessoa começa do ponto inicial; a mesma continua de onde estava
     if (pessoa.perfil !== perfil) {
       Object.assign(posicao.current, INICIO)
-      setBairroEscolhido(undefined)
       setTeleporte((n) => n + 1)
     }
     escolherPerfil(pessoa.perfil)
@@ -189,7 +171,6 @@ export default function Praca() {
 
   const falhas = [
     [exemplos, repetirExemplos],
-    [bairros, repetirBairros],
     [lojas, repetirLojas],
   ].filter(([estado]) => estado.erro)
   const fachadaPerto = FACHADAS.find((f) => f.id === perto)
@@ -233,13 +214,7 @@ export default function Praca() {
 
       {entrou && (
         <>
-          <Topo
-            pessoa={cliente}
-            bairros={bairros.dados || []}
-            bairro={bairro}
-            escolherBairro={setBairroEscolhido}
-            trocarDePessoa={trocarDePessoa}
-          />
+          <Topo pessoa={cliente} bairro={bairro} trocarDePessoa={trocarDePessoa} />
           {!toque && travado && <span className="mira" aria-hidden="true" />}
           {fachadaPerto && !aberto && !saindo && (
             <button className="interagir" onClick={interagir}>

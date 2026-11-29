@@ -409,7 +409,7 @@ npm ci
 npm run dev
 ```
 
-Abra [o site local](http://127.0.0.1:5173/): a página inicial é a **praça virtual da FoodVille**, em 3D. As lojas também podem ser abertas direto por [`#/lojas`](http://127.0.0.1:5173/#/lojas).
+Abra [o site local](http://127.0.0.1:5173/): o site é a **praça virtual da FoodVille**, em 3D. O cardápio, o pedido e o chat das lojas ficam nos totens da praça.
 
 #### Praça virtual
 
@@ -421,7 +421,7 @@ Abra [o site local](http://127.0.0.1:5173/): a página inicial é a **praça vir
 
 Ao abrir ou recarregar a página, a tela **"Quem é você?"** aparece com a praça girando ao fundo: a pessoa escolhida é a jogadora. **Trocar**, no topo, volta à escolha sem recarregar. O pedido e a conversa são guardados por pessoa na sessão da aba. As fotos são opcionais, em `frontend/public/praca/avatares/` (`fiel.png`, `explorador.png`, `cliente_mexicano.png`, `cliente_indiano.png` e `visitante.png`, quadradas); `avatares.js` já separa quem é jogável de quem será NPC.
 
-No topo, escolha também o bairro, usado nos populares da região. Sobre os dois restaurantes gira uma moeda com a nota e o número de pedidos (a base não tem a quantidade de avaliações), com uma segunda moeda quando há cupom; sobre o clube gira um cupom. O Shopping não tem placa de nota:
+Cada pessoa fica no próprio bairro, mostrado no topo e usado nos populares da região; o visitante fica em Pinheiros. Sobre os dois restaurantes gira uma moeda com a nota e o número de pedidos (a base não tem a quantidade de avaliações), com uma segunda moeda quando há cupom; sobre o clube gira um cupom. O Shopping não tem placa de nota:
 
 Ao lado de cada entrada há um **totem**. Ao usá-lo, a câmera se aproxima e a tela se amplia sobre a praça; `Esc` ou o botão de fechar voltam à caminhada. No celular, a tela ocupa o visor inteiro. Toda a escolha acontece no totem:
 
@@ -432,16 +432,16 @@ Ao lado de cada entrada há um **totem**. Ao usá-lo, a câmera se aproxima e a 
 | Shopping | as recomendações (`POST /api/praca/recomendacoes`), com os grupos, as notas, os pontos, o motivo de cada restaurante e a seção de gosto parecido; nas indicações das duas lojas, um botão leva ao totem delas |
 | Clube FoodVille | a lista de cupons (`GET /api/cupons`), com uma mensagem enquanto não houver nenhum |
 
-O pedido e a conversa são os mesmos nos totens e nas páginas das lojas, que continuam em "Ver lojas em lista". Cada totem tem moldura e publicidade próprias em `frontend/public/texturas/totens/`; o contorno que dá volume à moldura e a posição da tela estão em `totemFormas.js`, e os títulos são escritos no código. O do shopping é o maior.
+Cada totem tem moldura e publicidade próprias em `frontend/public/texturas/totens/`; o contorno que dá volume à moldura e a posição da tela estão em `totemFormas.js`, e os títulos são escritos no código. O do shopping é o maior.
 
 
 #### Lojas
 
-Na página da loja, adicione um prato e clique em **Ver sugestões**. Ao adicionar ou remover itens, a tela atualiza as sugestões com as frases enviadas pela API. Cada loja guarda seu carrinho e a conversa na sessão da aba. **Nova conversa** limpa o histórico daquela loja. A chave da OpenAI fica apenas no backend.
+No totem da loja, adicione um prato: a faixa de sugestões é atualizada com as frases enviadas pela API a cada item adicionado ou removido. Cada loja guarda o pedido e a conversa na sessão da aba, por pessoa. **Nova conversa** limpa o histórico daquela loja. A chave da OpenAI fica apenas no backend.
 
 #### Organização do código
 
-O site é feito em React com Vite, com um componente por arquivo em `frontend/src/`. A escolha direta das lojas fica em `Entrada.jsx`. Cada loja fica em `Restaurante.jsx`, com `Cardapio.jsx`, `Pedido.jsx` e `Chat.jsx`. O `useConsulta.js` faz as chamadas à API. A praça fica em `frontend/src/praca/` e usa [React Three Fiber](https://r3f.docs.pmnd.rs/) (Three.js), sem motor de jogo externo:
+O site é feito em React com Vite, com um componente por arquivo em `frontend/src/`. O `main.jsx` abre a praça, e o `useConsulta.js` e o `api.js` fazem as chamadas à API; enquanto a API do Render acorda, o `api.js` tenta de novo por até um minuto. A praça fica em `frontend/src/praca/` e usa [React Three Fiber](https://r3f.docs.pmnd.rs/) (Three.js), sem motor de jogo externo:
 
 | Arquivo | Responsabilidade |
 |---|---|
@@ -458,13 +458,13 @@ O site é feito em React com Vite, com um componente por arquivo em `frontend/sr
 | `layout.js`, `colisao.js` | posições dos objetos e colisão no plano do chão |
 | `Totem.jsx`, `totemFormas.js`, `temas.js` | totens na praça e a tela de descanso |
 | `TotemRestaurante.jsx`, `PainelShopping.jsx`, `PainelClube.jsx`, `Painel.jsx` | telas ampliadas dos totens e a moldura comum |
-| `../usePedido.js`, `../useSessao.js`, `../Conversa.jsx` | pedido e conversa compartilhados entre os totens e as páginas das lojas |
+| `../usePedido.js`, `../useSessao.js`, `../Conversa.jsx`, `../ItensDoPedido.jsx`, `../casas.js` | pedido, conversa, itens e textos das lojas usados nos totens |
 | `QuemEVoce.jsx`, `Retrato.jsx`, `avatares.js`, `../perfil.js` | escolha da pessoa, fotos e perfil ativo |
 | `placas.js`, `useRecomendacoes.js`, `formato.js` | dados das moedas, consulta de recomendações e formato dos números |
 
 Os letreiros aceitam arte própria em `frontend/public/praca/placas/` (PNG de 1600 × 400): `sabor-na-mesa.png`, `casa-masala.png`, `shopping.png` e `clube-foodville.png`. Sem o arquivo, a loja mostra o letreiro desenhado no código.
 
-A praça é carregada à parte, então as páginas das lojas não baixam o Three.js. As árvores são do [Quaternius](https://quaternius.com), sob licença CC0; a fonte, os móveis, os postes e as texturas são próprios do projeto ([créditos](frontend/public/modelos/LICENCA.md)); o restante da cena é montado no código. As árvores repetidas são desenhadas em grupo (*instancing*).
+A praça é carregada à parte, então a tela de carregamento aparece antes de o Three.js chegar. As árvores são do [Quaternius](https://quaternius.com), sob licença CC0; a fonte, os móveis, os postes e as texturas são próprios do projeto ([créditos](frontend/public/modelos/LICENCA.md)); o restante da cena é montado no código. As árvores repetidas são desenhadas em grupo (*instancing*).
 
 As fontes de texto são instaladas pelo npm e servidas pelo próprio site. O código segue a formatação do Prettier: `npm run formatar` formata os arquivos, e `npm run conferir-formato` confere a formatação.
 

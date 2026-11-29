@@ -111,16 +111,15 @@ mvp-recomendacao/
 │   └── erros.py                 # erros dos serviços, com código e texto
 ├── api.py                       # controller: rotas da API em FastAPI
 ├── frontend/                    # site em React e Vite
-│   ├── public/imagens/          # capas das lojas e foto de cada produto
+│   ├── public/imagens/          # foto de cada produto e da assistente
 │   ├── public/modelos/          # modelos 3D CC0 da praça, com a origem em LICENCA.md
 │   └── src/
-│       ├── main.jsx             # rotas pelo endereço (#/<loja>/<página>)
-│       ├── praca/               # praça virtual em 3D: cena, movimento, colisão e painéis
-│       ├── Entrada.jsx          # escolha direta da loja (#/lojas)
-│       ├── Restaurante.jsx      # topo, carrinho e páginas de uma loja
-│       ├── Cardapio.jsx         # cardápio com categorias, busca e resumo do pedido
-│       ├── Pedido.jsx           # pedido e sugestões com a frase
-│       ├── Chat.jsx             # conversa com a assistente
+│       ├── main.jsx             # abre a praça
+│       ├── praca/               # praça virtual em 3D: cena, movimento, colisão e totens
+│       ├── Conversa.jsx         # conversa com a assistente, no totem da loja
+│       ├── ItensDoPedido.jsx    # itens e sugestões do pedido, no totem da loja
+│       ├── usePedido.js         # pedido de cada loja, por pessoa
+│       ├── api.js               # chamadas à API, repetidas enquanto o servidor acorda
 │       ├── useConsulta.js       # chamadas à API, com a mais recente valendo
 │       └── casas.js             # textos e imagens de cada loja
 ├── dados_loja.py                # arquivos de cada loja em memória

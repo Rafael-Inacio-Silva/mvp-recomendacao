@@ -91,11 +91,9 @@ svg {
 }
 .botao,
 .contorno,
-.flutuante,
 .link,
 .icone,
 .bairro,
-.rotulo,
 .onde,
 .chatTopo strong {
   display: inline-flex;
@@ -103,8 +101,7 @@ svg {
   gap: 0.55rem;
 }
 .botao,
-.contorno,
-.flutuante {
+.contorno {
   border-radius: 9px;
   padding: 0.65rem 1.1rem;
   justify-content: center;
@@ -187,9 +184,6 @@ nav button:hover {
   max-width: 1150px;
   padding: clamp(24px, 4vh, 48px) 0 12px;
 }
-.cabEntrada .palavra {
-  font-size: clamp(2.4rem, 4vw, 3.8rem);
-}
 .filete {
   display: flex;
   align-items: center;
@@ -213,18 +207,7 @@ nav button:hover {
   font-size: clamp(3rem, 6.2vw, 5.8rem);
   line-height: 1.03;
 }
-.intro {
-  font-size: clamp(1rem, 1.6vw, 1.28rem);
-  margin: 0.65rem auto 2.1rem;
-  color: #465447;
-}
-.gradeCasas {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: clamp(18px, 2.2vw, 32px);
-  text-align: left;
-}
-.cartaoCasa,
+
 .painel,
 .prato,
 .sugestao,
@@ -233,44 +216,13 @@ dialog {
   border: 1px solid var(--linha);
   border-radius: 16px;
 }
-.cartaoCasa {
-  box-shadow: 0 8px 26px #50391609;
-  overflow: hidden;
-}
-.fotoCasa {
-  width: 100%;
-  aspect-ratio: 2.3;
-  display: block;
-  object-fit: cover;
-}
-.conteudoCasa {
-  padding: 19px 24px 22px;
-}
-.conteudoCasa h2 {
-  font-size: clamp(2rem, 3.3vw, 3.1rem);
-}
-.conteudoCasa .bairro {
-  margin-bottom: 0;
-}
 .bairro svg {
   color: var(--barro);
-}
-.conteudoCasa > p:not(.bairro) {
-  color: var(--muted);
-  margin-top: 0.35rem;
-}
-.conteudoCasa .botao {
-  margin-top: 0.45rem;
-  width: 100%;
 }
 footer {
   color: var(--muted);
   font-size: 0.85rem;
   padding: 22px 0 12px;
-}
-.pequeno {
-  display: inline-block;
-  margin: 0 0.4rem 0 0;
 }
 .topo {
   border-bottom: 1px solid var(--linha);
@@ -304,54 +256,6 @@ nav [aria-current] {
   margin-left: auto;
   font-size: 0.87rem;
 }
-.hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  background: #f6eddf;
-  border-bottom: 1px solid var(--linha);
-}
-.hero::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 0 40%;
-  background:
-    linear-gradient(to right, #f6eddf 0%, transparent 40%),
-    var(--capa) center / cover;
-}
-.hero .largura {
-  padding-block: clamp(25px, 3.7vw, 52px);
-}
-.hero h1 {
-  font-size: clamp(2.8rem, 5vw, 4.6rem);
-  max-width: 12em;
-  width: 57%;
-  text-wrap: balance;
-}
-.hero p:not(.rotulo) {
-  max-width: 48%;
-  margin-bottom: 0;
-}
-.rotulo {
-  color: var(--barro);
-  text-transform: uppercase;
-  letter-spacing: 0.13em;
-  font-size: 0.69rem;
-  font-weight: 750;
-  margin: 0 0 0.65rem;
-}
-.colMenu,
-.colChat,
-.colPedido {
-  display: grid;
-  align-items: start;
-  gap: 26px;
-}
-.colMenu {
-  grid-template-columns: minmax(0, 1fr) minmax(245px, 0.31fr);
-  padding-block: 28px 98px;
-}
 .categorias,
 .perguntas {
   display: flex;
@@ -375,14 +279,6 @@ nav [aria-current] {
   background: var(--barro);
   border-color: var(--barro);
 }
-.tituloMenu {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin: 24px 0 16px;
-}
 .busca {
   display: inline-flex;
   align-items: center;
@@ -398,25 +294,11 @@ nav [aria-current] {
   background: transparent;
   padding: 0.35rem;
 }
-.gradePratos {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 13px;
-  align-items: stretch;
-}
 .prato {
   overflow: hidden;
   display: flex;
   flex-direction: column;
   border-radius: 12px;
-}
-.fotoPrato {
-  width: 100px;
-  height: 100px;
-  max-width: 100%;
-  object-fit: contain;
-  margin: 15px 0 0 15px;
-  border-radius: 10px;
 }
 .prato > div {
   display: flex;
@@ -425,9 +307,6 @@ nav [aria-current] {
   flex: 1;
   padding: 15px;
   width: 100%;
-}
-.prato .rotulo {
-  margin-bottom: 6px;
 }
 .prato details {
   color: var(--muted);
@@ -452,23 +331,6 @@ summary {
 }
 .painel {
   padding: clamp(17px, 2vw, 28px);
-}
-.resumo {
-  position: sticky;
-  top: 16px;
-}
-.resumo h2 {
-  font-size: 1.85rem;
-}
-.resumo > small {
-  border-top: 1px solid var(--linha);
-  display: block;
-  margin-top: 17px;
-  padding-top: 12px;
-  color: var(--muted);
-}
-.resumo .botao {
-  width: 100%;
 }
 .itens {
   margin: 10px 0 18px;
@@ -508,30 +370,6 @@ summary {
   color: var(--verde);
   font-weight: 600;
 }
-.flutuante,
-.verde {
-  background: var(--verde);
-  color: white;
-}
-.flutuante {
-  position: fixed;
-  bottom: 20px;
-  right: 4%;
-  border-radius: 30px;
-  box-shadow: 0 5px 18px #152c2430;
-  z-index: 2;
-}
-.areaPedido {
-  padding: 28px 0 65px;
-}
-.areaPedido h1,
-.chatHero h1 {
-  margin-top: 0.5rem;
-}
-.colPedido {
-  margin: 24px 0;
-  grid-template-columns: minmax(240px, 0.85fr) minmax(0, 1.2fr);
-}
 .sugestoes h2 {
   margin-bottom: 14px;
 }
@@ -550,13 +388,6 @@ summary {
   color: var(--muted);
   font-size: 0.94rem;
   margin-bottom: 0;
-}
-.chatHero h1 {
-  width: 64%;
-}
-.colChat {
-  grid-template-columns: minmax(0, 1.8fr) minmax(240px, 0.8fr);
-  padding-block: 25px 45px;
 }
 .chatTopo,
 .compor {
@@ -621,17 +452,6 @@ summary {
   border: 0;
   background: transparent;
 }
-.ajuda p {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 15px 0;
-  border-bottom: 1px solid var(--linha);
-  margin: 0;
-}
-.ajuda svg {
-  color: var(--barro);
-}
 .aviso {
   padding: 12px 15px;
   margin: 12px 0;
@@ -653,31 +473,8 @@ dialog .botao {
   .onde {
     display: none;
   }
-  .cestaTopo {
-    margin-left: auto;
-  }
-  .gradePratos {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 @media (max-width: 730px) {
-  .gradeCasas,
-  .colMenu,
-  .colChat,
-  .colPedido {
-    grid-template-columns: 1fr;
-  }
-  .gradeCasas {
-    max-width: 540px;
-    margin: auto;
-  }
-  .intro {
-    max-width: 330px;
-    margin-bottom: 22px;
-  }
-  .conteudoCasa {
-    padding: 16px 18px;
-  }
   .topo .largura {
     flex-wrap: wrap;
     gap: 10px;
@@ -687,23 +484,6 @@ dialog .botao {
     order: 3;
     width: 100%;
   }
-  .cestaTopo {
-    padding: 0.38rem 0.55rem;
-    font-size: 0.86rem;
-  }
-  .hero::before {
-    left: 36%;
-    opacity: 0.7;
-    background-image: linear-gradient(90deg, #f6eddf, #f6eddfaa 30%, transparent), var(--capa);
-  }
-  .hero h1,
-  .chatHero h1 {
-    width: 80%;
-    font-size: 2.8rem;
-  }
-  .hero p:not(.rotulo) {
-    max-width: 67%;
-  }
   .categorias {
     flex-wrap: nowrap;
     overflow-x: auto;
@@ -712,15 +492,6 @@ dialog .botao {
   .categorias button {
     flex-shrink: 0;
   }
-  .colMenu > section {
-    min-width: 0;
-  }
-  .resumo {
-    position: static;
-  }
-  .areaPedido {
-    padding-top: 20px;
-  }
   .sugestao {
     flex-wrap: wrap;
   }
@@ -728,39 +499,14 @@ dialog .botao {
     flex: 1;
     min-width: 140px;
   }
-  .flutuante {
-    font-size: 0.9rem;
-    bottom: 12px;
-  }
 }
 @media (max-width: 420px) {
-  .gradePratos {
-    gap: 8px;
-  }
   .prato > div {
     padding: 10px;
   }
   .prato h3 {
     font-size: 1.2rem;
   }
-  .tituloMenu {
-    align-items: flex-start;
-  }
-}
-
-.previa {
-  background: #f1f1de;
-  border-radius: 9px;
-  padding: 13px;
-  margin: 0 0 14px;
-}
-.previa .rotulo {
-  color: var(--verde);
-  margin: 0;
-}
-.previa p {
-  font-size: 0.94rem;
-  margin-bottom: 0;
 }
 
 /* Logo FoodVille: a altura vem de cada lugar, e a largura acompanha a proporção */
@@ -770,8 +516,4 @@ dialog .botao {
   width: auto;
   max-width: 100%;
   object-fit: contain;
-}
-.cabEntrada .logo {
-  height: 64px;
-  margin: 0 auto;
 }

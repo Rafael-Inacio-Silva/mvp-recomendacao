@@ -1,6 +1,8 @@
 """Base da praça virtual (dados/garfo_certo) carregada uma vez e mantida em memória com o índice da recomendação."""
 
+import gc
 import os
+import threading
 from functools import lru_cache
 
 import pandas as pd
@@ -26,15 +28,32 @@ def carregar_tabelas(pasta=PASTA_FICTICIA):
     pedidos = pd.read_csv(
         f"{pasta}/pedidos.csv.gz",
         usecols=COLUNAS_PEDIDOS,
-        dtype={"bairro": pd.CategoricalDtype(BAIRROS), "conjunto": "category"},
+        dtype={
+            "id_pedido": "int32",
+            "id_cliente": "int32",
+            "id_restaurante": "int32",
+            "bairro": pd.CategoricalDtype(BAIRROS),
+            "conjunto": "category",
+        },
     )
     return restaurantes, clientes, pedidos
 
 
+# Requisições simultâneas esperam a mesma carga, em vez de montar uma cópia cada
+TRAVA = threading.Lock()
+
+
 @lru_cache(maxsize=1)
-def carregar_praca():
-    """Índice com todo o histórico, usado pela API."""
+def _montar_praca():
     restaurantes, clientes, pedidos = carregar_tabelas()
     indice = montar_indice(pedidos, restaurantes)
     indice["clientes"] = clientes.set_index("id_cliente")
+    del pedidos
+    gc.collect()
     return indice
+
+
+def carregar_praca():
+    """Índice com todo o histórico, usado pela API."""
+    with TRAVA:
+        return _montar_praca()

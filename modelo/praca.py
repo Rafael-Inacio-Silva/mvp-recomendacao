@@ -29,11 +29,13 @@ def montar_indice(pedidos, restaurantes):
     `pedidos` tem id_pedido, id_cliente, id_restaurante e bairro; os identificadores vão de 1 a n.
     """
     restaurantes = restaurantes.sort_values("id_restaurante").reset_index(drop=True)
+    # Um pedido conta uma vez só, mesmo quando aparece em mais de uma linha
+    pedidos = pedidos.drop_duplicates("id_pedido")
     total_restaurantes = len(restaurantes)
     total_clientes = int(pedidos["id_cliente"].max())
 
     # Pedidos distintos de cada cliente em cada restaurante
-    pares = pedidos.groupby(["id_cliente", "id_restaurante"])["id_pedido"].nunique()
+    pares = pedidos.groupby(["id_cliente", "id_restaurante"]).size()
     linhas = pares.index.get_level_values(0).to_numpy() - 1
     colunas = pares.index.get_level_values(1).to_numpy() - 1
     frequencia = sparse.csr_matrix((pares.to_numpy(), (linhas, colunas)), shape=(total_clientes, total_restaurantes))
@@ -43,13 +45,13 @@ def montar_indice(pedidos, restaurantes):
     clientes_por_restaurante = np.asarray(pediu.sum(axis=0)).ravel()
     normas = np.sqrt(clientes_por_restaurante)
     normas[normas == 0] = 1
-    semelhanca = (pediu.T @ pediu).toarray().astype(np.float32)
+    semelhanca = (pediu.T @ pediu).toarray().astype(np.float32, copy=False)
     semelhanca /= normas[:, None]
     semelhanca /= normas[None, :]
     np.fill_diagonal(semelhanca, 0)
 
     # Nota ponderada: o número de pedidos substitui o número de avaliações, que a base não tem
-    pedidos_por_restaurante = pedidos.groupby("id_restaurante")["id_pedido"].nunique().reindex(restaurantes["id_restaurante"], fill_value=0).to_numpy()
+    pedidos_por_restaurante = pedidos.groupby("id_restaurante").size().reindex(restaurantes["id_restaurante"], fill_value=0).to_numpy()
     notas = restaurantes["nota"].to_numpy(dtype=float)
     media = float(np.nanmean(notas))
     confianca = float(np.median(pedidos_por_restaurante[pedidos_por_restaurante > 0]))
@@ -57,9 +59,12 @@ def montar_indice(pedidos, restaurantes):
     ponderadas = nota_ponderada(notas, pedidos_por_restaurante, media, confianca, nota_sem_avaliacao)
 
     # Populares de cada bairro: restaurantes do bairro, com os pedidos distintos feitos nele (RN-P03)
-    bairro_do_restaurante = pedidos["id_restaurante"].map(restaurantes.set_index("id_restaurante")["bairro"])
-    locais = pedidos[pedidos["bairro"].astype(str).to_numpy() == bairro_do_restaurante.to_numpy()]
-    por_bairro = locais.groupby(["bairro", "id_restaurante"], observed=True)["id_pedido"].nunique()
+    # Comparação pelos códigos da categoria, sem criar textos para cada pedido
+    bairro_do_pedido = pedidos["bairro"].astype("category")
+    codigo_do_restaurante = pd.Categorical(restaurantes["bairro"], categories=bairro_do_pedido.cat.categories).codes
+    codigos = bairro_do_pedido.cat.codes.to_numpy()
+    locais = pedidos[(codigos >= 0) & (codigos == codigo_do_restaurante[pedidos["id_restaurante"].to_numpy() - 1])]
+    por_bairro = locais.groupby(["bairro", "id_restaurante"], observed=True).size()
     # Bairro mais comum nos pedidos de cada cliente, usado quando ele não informa o bairro
     contagem = pedidos.groupby(["id_cliente", "bairro"], observed=True).size().reset_index(name="pedidos")
     contagem = contagem.sort_values(["id_cliente", "pedidos", "bairro"], ascending=[True, False, True])

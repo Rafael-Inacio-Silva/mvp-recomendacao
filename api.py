@@ -1,6 +1,7 @@
 """API do MVP (controller): recebe as requisições do site, chama os serviços e devolve a resposta em JSON."""
 
 import os
+from contextlib import asynccontextmanager
 from typing import Any
 
 import uvicorn
@@ -14,7 +15,17 @@ from servicos import cupons, praca, recomendacao
 from servicos.chat import ServicoChat
 from servicos.erros import EntradaInvalida, ErroDoServico, Indisponivel, NaoEncontrado, erro
 
-app = FastAPI(title="MVP de recomendação de itens")
+@asynccontextmanager
+async def ao_iniciar(_app):
+    # A base da praça é montada antes de o servidor aceitar visitas
+    try:
+        praca.carregar()
+    except ErroDoServico:
+        pass
+    yield
+
+
+app = FastAPI(title="MVP de recomendação de itens", lifespan=ao_iniciar)
 
 # Endereços do site em desenvolvimento; em produção, a Vercel repassa /api para o Render
 origens = os.getenv("ORIGENS_PERMITIDAS", "http://localhost:5173,http://127.0.0.1:5173")

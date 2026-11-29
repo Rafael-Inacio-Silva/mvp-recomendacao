@@ -2,7 +2,6 @@
 export const LIMITE = 17.5
 export const RAIO_JOGADOR = 0.4
 export const ALTURA_OLHOS = 1.65
-export const ALCANCE_PORTA = 3.5
 
 export const FACHADA = { largura: 13, altura: 5.4, profundidade: 3, distancia: 16.5 }
 
@@ -44,12 +43,34 @@ export const FACHADAS = [
 
 const noEixo = ([ex, ez], distancia) => [ex * distancia, ez * distancia]
 
-// Ponto em frente à porta, usado para saber se o jogador está perto
-export const porta = (fachada) => noEixo(fachada.eixo, 14)
-// Onde o jogador reaparece ao sair de uma loja
-export const saida = (fachada) => {
-  const [x, z] = noEixo(fachada.eixo, 11)
-  return { x, z, giro: fachada.giro }
+// Totem ao lado de cada entrada, em coordenadas da fachada. Os estreitos são levemente
+// virados para a porta; o do shopping é largo, fica reto e bloqueia uma área retangular
+const DE_RESTAURANTE = { x: 2.33, z: 3.1, giro: -0.22, raio: 0.68 }
+export const TOTENS = {
+  mexicano: DE_RESTAURANTE,
+  indiano: DE_RESTAURANTE,
+  shopping: { x: 4.5, z: 3.4, giro: 0, area: [2.24, 0.5] },
+  clube: DE_RESTAURANTE,
+}
+export const ALCANCE_TOTEM = 2.6
+
+// Posição do totem no mundo; o giro é a direção para onde a tela aponta
+export function totem({ id, eixo, giro }) {
+  const lugar = TOTENS[id]
+  const [x, z] = noEixo(eixo, FACHADA.distancia)
+  const seno = Math.sin(giro)
+  const cosseno = Math.cos(giro)
+  return {
+    x: x + lugar.x * cosseno + lugar.z * seno,
+    z: z - lugar.x * seno + lugar.z * cosseno,
+    giro: giro + lugar.giro,
+  }
+}
+
+// Lugar de quem olha a tela de frente, à distância pedida
+export function emFrenteAoTotem(fachada, distancia) {
+  const { x, z, giro } = totem(fachada)
+  return { x: x + Math.sin(giro) * distancia, z: z + Math.cos(giro) * distancia, giro }
 }
 
 export const INICIO = { x: 0, z: 9.5, giro: 0 }
@@ -101,10 +122,20 @@ export const CAIXAS = [
   }),
   ...CANTEIROS.map(([x, z]) => caixa(x, z, TAMANHO_CANTEIRO, TAMANHO_CANTEIRO)),
   ...BANCOS.map(([x, z]) => caixa(x, z, BANCO.largura, BANCO.comprimento)),
+  ...FACHADAS.filter(({ id }) => TOTENS[id].area).map((fachada) => {
+    const { x, z } = totem(fachada)
+    const [largura, fundo] = TOTENS[fachada.id].area
+    // Só nas fachadas norte e sul a largura fica no eixo x
+    return fachada.eixo[0] ? caixa(x, z, fundo, largura) : caixa(x, z, largura, fundo)
+  }),
 ]
 
 export const CIRCULOS = [
   { x: 0, z: 0, raio: FONTE.raio },
   ...POSTES.map(([x, z]) => ({ x, z, raio: 0.22 })),
   ...MESAS.map(([x, z]) => ({ x, z, raio: 1.05 })),
+  ...FACHADAS.filter(({ id }) => TOTENS[id].raio).map((fachada) => ({
+    ...totem(fachada),
+    raio: TOTENS[fachada.id].raio,
+  })),
 ]

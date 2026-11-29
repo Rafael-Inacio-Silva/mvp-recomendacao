@@ -1,20 +1,20 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { gravarSessao, lerSessao } from '../api'
-import { rota } from '../casas'
 import { useConsulta } from '../useConsulta'
 import { Aviso, Marca } from '../ui'
-import { FACHADAS, INICIO, saida } from './layout'
+import { emFrenteAoTotem, FACHADAS, INICIO } from './layout'
 import { montarPlacas } from './placas'
 import { useRecomendacoes } from './useRecomendacoes'
 import Cena from './Cena'
 import Joystick from './Joystick'
 import PainelClube from './PainelClube'
 import PainelShopping from './PainelShopping'
+import TotemRestaurante from './TotemRestaurante'
 import './praca.css'
 
 const CHAVE = 'garfo:praca'
 const PERFIL_PADRAO = 'explorador'
-const LOJAS = ['mexicano', 'indiano']
+const RESTAURANTES = ['mexicano', 'indiano']
 
 function Topo({ exemplos, bairros, cliente, bairro, escolherCliente, escolherBairro }) {
   // Solta o foco do seletor para o WASD voltar a andar
@@ -60,6 +60,8 @@ export default function Praca() {
   const [perto, setPerto] = useState(null)
   const [aberto, setAberto] = useState(null)
   const [saindo, setSaindo] = useState(false)
+  // Muda a cada salto, para a câmera assumir a nova direção
+  const [teleporte, setTeleporte] = useState(0)
   const [travado, setTravado] = useState(false)
   const [toque] = useState(() => matchMedia('(pointer: coarse)').matches)
   const posicao = useRef({ ...(salvo.posicao || INICIO) })
@@ -106,25 +108,36 @@ export default function Praca() {
     }
   }, [salvar])
 
-  const temporizador = useRef(null)
-  const entrarNaLoja = useCallback((loja) => {
-    // Na volta, o jogador aparece em frente à fachada
-    Object.assign(posicao.current, saida(FACHADAS.find((f) => f.id === loja)))
+  const abrir = useCallback((loja) => {
     document.exitPointerLock?.()
-    setSaindo(true)
-    temporizador.current = setTimeout(() => (location.hash = rota(loja)), 450)
+    joystick.current = { frente: 0, lado: 0 }
+    setAberto(loja)
   }, [])
-  useEffect(() => () => clearTimeout(temporizador.current), [])
 
   const interagir = useCallback(() => {
-    if (!perto || aberto || saindo) return
-    document.exitPointerLock?.()
-    if (LOJAS.includes(perto)) entrarNaLoja(perto)
-    else {
-      joystick.current = { frente: 0, lado: 0 }
-      setAberto(perto)
-    }
-  }, [perto, aberto, saindo, entrarNaLoja])
+    if (perto && !aberto && !saindo) abrir(perto)
+  }, [perto, aberto, saindo, abrir])
+
+  // Do Shopping para um restaurante: a tela escurece e a pessoa reaparece no totem dele
+  const temporizador = useRef(null)
+  const irAoTotem = useCallback(
+    (loja) => {
+      setAberto(null)
+      setSaindo(true)
+      temporizador.current = setTimeout(() => {
+        const destino = emFrenteAoTotem(
+          FACHADAS.find((f) => f.id === loja),
+          2,
+        )
+        Object.assign(posicao.current, destino)
+        setTeleporte((n) => n + 1)
+        setSaindo(false)
+        abrir(loja)
+      }, 450)
+    },
+    [abrir],
+  )
+  useEffect(() => () => clearTimeout(temporizador.current), [])
 
   useEffect(() => {
     function tecla(evento) {
@@ -164,8 +177,9 @@ export default function Praca() {
     [lojas, repetirLojas],
   ].filter(([estado]) => estado.erro)
   const fachadaPerto = FACHADAS.find((f) => f.id === perto)
-  const verbo = LOJAS.includes(perto) ? 'entrar na' : 'abrir o'
-  const acao = toque ? verbo[0].toUpperCase() + verbo.slice(1) : 'Aperte E para ' + verbo
+  const preposicao = RESTAURANTES.includes(perto) ? 'da' : 'do'
+  const acao = (toque ? 'Usar' : 'Aperte E para usar') + ' o totem ' + preposicao
+  const fachadaAberta = FACHADAS.find((f) => f.id === aberto) || null
 
   return (
     <main className="praca">
@@ -176,6 +190,8 @@ export default function Praca() {
           joystick={joystick}
           entrou={entrou}
           pausado={Boolean(aberto || saindo)}
+          foco={fachadaAberta}
+          teleporte={teleporte}
           aoAproximar={setPerto}
         />
       </div>
@@ -198,8 +214,8 @@ export default function Praca() {
             </span>
             <h1>Onde pedir hoje?</h1>
             <p>
-              Passeie pela praça, visite a Sabor na Mesa e a Casa Masala, veja indicações no
-              Shopping e passe no Clube.
+              Passeie pela praça e use os totens: monte um pedido na Sabor na Mesa ou na Casa
+              Masala, veja indicações no Shopping e passe no Clube.
             </p>
             <button className="botao" onClick={entrar}>
               Entrar na praça
@@ -244,16 +260,15 @@ export default function Praca() {
         </>
       )}
 
+      {RESTAURANTES.includes(aberto) && (
+        <TotemRestaurante key={aberto} loja={aberto} fechar={() => setAberto(null)} />
+      )}
       {aberto === 'shopping' && (
         <PainelShopping
           estado={recomendacoes}
           repetir={repetirRecomendacoes}
-          fechar={() => setAberto(null)}
-          visitar={(evento, loja) => {
-            evento.preventDefault()
-            setAberto(null)
-            entrarNaLoja(loja)
-          }}
+          fechar={() => setAberto((atual) => (atual === 'shopping' ? null : atual))}
+          visitar={irAoTotem}
         />
       )}
       {aberto === 'clube' && (

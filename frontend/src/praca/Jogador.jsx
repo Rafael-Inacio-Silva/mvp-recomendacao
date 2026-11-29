@@ -1,20 +1,24 @@
 import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import {
-  ALCANCE_PORTA,
+  ALCANCE_TOTEM,
   ALTURA_OLHOS,
   CAIXAS,
   CIRCULOS,
   FACHADAS,
   LIMITE,
   RAIO_JOGADOR,
-  porta,
+  emFrenteAoTotem,
+  totem,
 } from './layout'
 import { resolverColisao } from './colisao'
+import { FORMAS } from './totemFormas'
 
 const VELOCIDADE = 4.5
 const CORRIDA = 7.5
 const GIRO_TECLADO = 1.8
+// Aproximação da câmera na tela do totem
+const DURACAO_DO_ZOOM = 0.7
 const MUNDO = { caixas: CAIXAS, circulos: CIRCULOS, limite: LIMITE, raio: RAIO_JOGADOR }
 const TECLAS = [
   'KeyW',
@@ -30,7 +34,15 @@ const TECLAS = [
 ]
 
 // Câmera em primeira pessoa; antes da entrada, gira em volta da fonte
-export default function Jogador({ posicao, joystick, entrou, pausado, aoAproximar }) {
+export default function Jogador({
+  posicao,
+  joystick,
+  entrou,
+  pausado,
+  foco,
+  teleporte,
+  aoAproximar,
+}) {
   const camera = useThree((estado) => estado.camera)
   const tela = useThree((estado) => estado.gl.domElement)
   const emPe = useThree((estado) => estado.size.width < estado.size.height)
@@ -38,11 +50,21 @@ export default function Jogador({ posicao, joystick, entrou, pausado, aoAproxima
   const olhar = useRef({ giro: posicao.current.giro, inclinacao: 0.08 })
   const perto = useRef(null)
   const tempo = useRef(0)
+  // 0 é a visão de quem anda; 1, a tela do totem
+  const zoom = useRef(0)
+  const alvoDoZoom = useRef(null)
   const semMovimento = useRef(matchMedia('(prefers-reduced-motion: reduce)').matches)
 
   useEffect(() => {
     camera.rotation.order = 'YXZ'
   }, [camera])
+
+  // Depois de um salto, olha na direção do novo lugar
+  useEffect(() => {
+    if (!teleporte) return
+    olhar.current = { giro: posicao.current.giro, inclinacao: 0.04 }
+    zoom.current = 0
+  }, [teleporte])
 
   // Em tela em pé, abre o campo de visão para a cena não ficar estreita
   useEffect(() => {
@@ -142,14 +164,37 @@ export default function Jogador({ posicao, joystick, entrou, pausado, aoAproxima
       }
     }
 
-    // Pausado, a direção guardada não muda: é a que vale na volta de uma loja
+    // Pausado, a direção guardada não muda: é a que vale ao fechar o totem
     if (!pausado) ponto.giro = olhar.current.giro
     camera.position.set(ponto.x, ALTURA_OLHOS, ponto.z)
     camera.rotation.set(olhar.current.inclinacao, olhar.current.giro, 0)
 
+    if (foco) {
+      // Quanto maior a tela, mais longe a câmera para
+      const { tela: visor } = FORMAS[foco.id]
+      alvoDoZoom.current = {
+        ...emFrenteAoTotem(foco, visor.altura * 0.95),
+        altura: visor.y,
+      }
+    }
+    const andamento = semMovimento.current ? 1 : delta / DURACAO_DO_ZOOM
+    zoom.current = Math.min(1, Math.max(0, zoom.current + (foco ? andamento : -andamento)))
+    if (zoom.current > 0 && alvoDoZoom.current) {
+      const alvo = alvoDoZoom.current
+      const t = zoom.current * zoom.current * (3 - 2 * zoom.current)
+      camera.position.x += (alvo.x - ponto.x) * t
+      camera.position.y += (alvo.altura - ALTURA_OLHOS) * t
+      camera.position.z += (alvo.z - ponto.z) * t
+      // Gira pelo caminho mais curto
+      const volta = Math.PI * 2
+      const diferenca =
+        ((((alvo.giro - olhar.current.giro + Math.PI) % volta) + volta) % volta) - Math.PI
+      camera.rotation.set(olhar.current.inclinacao * (1 - t), olhar.current.giro + diferenca * t, 0)
+    }
+
     const proxima = FACHADAS.find((fachada) => {
-      const [x, z] = porta(fachada)
-      return Math.hypot(ponto.x - x, ponto.z - z) < ALCANCE_PORTA
+      const { x, z } = totem(fachada)
+      return Math.hypot(ponto.x - x, ponto.z - z) < ALCANCE_TOTEM
     })
     const id = proxima?.id || null
     if (id !== perto.current) {

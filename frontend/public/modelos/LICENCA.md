@@ -101,3 +101,7 @@ Imagens próprias do projeto, no formato webp, em `frontend/public/texturas/`. A
 
 Os arquivos `-relevo.webp` são mapas normais calculados a partir das cores.
 
+## Totens
+
+Imagens próprias do projeto, em `frontend/public/texturas/totens/`: `<loja>-moldura.webp` (corpo do totem, extrudado a partir do contorno em `totemFormas.js`) e `<loja>.webp` (publicidade da tela). Os textos são escritos no código.
+

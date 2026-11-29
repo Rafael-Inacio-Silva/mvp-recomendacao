@@ -5,6 +5,7 @@ import Cenario from './Cenario'
 import Ceu from './Ceu'
 import Fachada from './Fachada'
 import Jogador from './Jogador'
+import Totem from './Totem'
 
 export default function Cena({ placas, ...jogador }) {
   return (
@@ -35,6 +36,9 @@ export default function Cena({ placas, ...jogador }) {
       <Suspense fallback={null}>
         {FACHADAS.map((fachada) => (
           <Fachada key={fachada.id} fachada={fachada} placa={placas[fachada.id]} />
+        ))}
+        {FACHADAS.map((fachada) => (
+          <Totem key={fachada.id} fachada={fachada} />
         ))}
       </Suspense>
       <Jogador {...jogador} />

@@ -1,7 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react'
-import { gravarSessao, lerSessao } from './api'
+import React, { useRef } from 'react'
 import { casas, rota } from './casas'
 import { useConsulta } from './useConsulta'
+import { usePedido } from './usePedido'
 import { Icone, Marca } from './ui'
 import Cardapio from './Cardapio'
 import Pedido from './Pedido'
@@ -41,24 +41,9 @@ function Topo({ id, casa, pagina, quantidade, abrirSobre }) {
 export default function Restaurante({ loja, pagina, visivel }) {
   const id = loja.loja
   const casa = casas[id]
-  const chaveSessao = 'pratotech:pedido:' + id
-  const [carrinho, setCarrinho] = useState(() => lerSessao(chaveSessao, []))
   const [menu, recarregarMenu] = useConsulta('lojas/' + id + '/cardapio')
-  // Sugestões só para a loja aberta e com carrinho preenchido
-  const caminhoSugestoes = visivel && carrinho.length ? 'lojas/' + id + '/sugestoes' : ''
-  const [sugestoes, repetirSugestoes] = useConsulta(caminhoSugestoes, JSON.stringify(carrinho))
+  const { carrinho, alterar, sugestoes, repetirSugestoes } = usePedido(id, visivel)
   const sobre = useRef(null)
-
-  useEffect(() => {
-    gravarSessao(chaveSessao, carrinho)
-  }, [chaveSessao, carrinho])
-
-  // Adiciona o item ou, se ele já estiver no carrinho, remove
-  function alterar(item) {
-    setCarrinho((itens) =>
-      itens.includes(item) ? itens.filter((i) => i !== item) : [...itens, item],
-    )
-  }
 
   return (
     <div hidden={!visivel} className={'loja ' + id}>

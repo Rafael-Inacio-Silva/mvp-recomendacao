@@ -360,7 +360,7 @@ Os outros 40 pontos são da **nota ponderada** (estilo IMDb): `(v × R + m × C)
 - **Peça de novo:** 90% de acerto entre quem voltou a um restaurante; 79% entre quem já tinha pedido em mais de 4 lugares.
 - **Nota ponderada:** com ou sem os 40 pontos da avaliação, o acerto fica igual (51,9% e 51,8%): a nota organiza a ordem sem atrapalhar.
 
-**Lojas visitáveis.** Na base fictícia, dois restaurantes foram ligados às lojas do projeto (coluna `loja` de `restaurantes.csv`): o **125** é a Sabor na Mesa (Mexicana, Pinheiros), e o **2003** é a Casa Masala (Indiana, Moema). A fachada abre o cardápio pela rota `/api/lojas/{loja}/cardapio`, e a loja continua com as sugestões por associação e o chat, sem mudança. `GET /api/praca/lojas` devolve essa ligação.
+**Lojas visitáveis.** Na base fictícia, dois restaurantes foram ligados às lojas do projeto (coluna `loja` de `restaurantes.csv`): o **125** é a Sabor na Mesa (Mexicana, Pinheiros), e o **2003** é a Casa Masala (Indiana, Moema). O totem abre o cardápio pela rota `/api/lojas/{loja}/cardapio`, e a loja continua com as sugestões por associação e o chat, sem mudança. `GET /api/praca/lojas` devolve essa ligação.
 
 Exemplo, cliente com histórico:
 
@@ -415,18 +415,21 @@ Abra [o site local](http://127.0.0.1:5173/): a página inicial é a **praça vir
 |---|---|---|
 | Andar | `W` `A` `S` `D` (ou setas para cima e para baixo); `Shift` corre | alavanca na tela |
 | Olhar | clique na praça para travar o mouse, `Esc` solta; as setas para os lados também giram | arrastar a tela |
-| Interagir | chegar perto de uma fachada e apertar `E` | botão que aparece perto da fachada |
+| Interagir | chegar perto de um totem e apertar `E` | botão que aparece perto do totem |
 
 No topo, escolha o cliente de exemplo e o bairro. Sobre cada fachada gira uma moeda com a nota; quando há cupom, aparece uma segunda moeda:
 
-| Fachada | O que abre |
+Ao lado de cada entrada há um **totem**. Ao usá-lo, a câmera se aproxima e a tela se amplia sobre a praça; `Esc` ou o botão de fechar voltam à caminhada. No celular, a tela ocupa o visor inteiro. Toda a escolha acontece no totem:
+
+| Totem | O que a tela oferece |
 |---|---|
-| Sabor na Mesa | a loja mexicana, com cardápio, sugestões e chat |
-| Casa Masala | a loja indiana, com cardápio, sugestões e chat; ela não tem nota na base, e a moeda mostra "Sem nota" |
-| Shopping | o painel de recomendações (`POST /api/praca/recomendacoes`), com os grupos, as notas, os pontos e o motivo de cada restaurante; a moeda mostra a melhor nota entre as indicações |
+| Sabor na Mesa | cardápio com fotos, a faixa de sugestões ("Combina com seu pedido" quando vem de uma regra de associação; "Mais pedidos da casa" quando não há regra), o pedido e o chat da loja mexicana |
+| Casa Masala | o mesmo para a loja indiana; ela não tem nota na base, e a moeda mostra "Sem nota" |
+| Shopping | as recomendações (`POST /api/praca/recomendacoes`), com os grupos, as notas, os pontos e o motivo de cada restaurante; nas indicações das duas lojas, um botão leva ao totem delas; a moeda mostra a melhor nota entre as indicações |
 | Clube Garfo Certo | a lista de cupons (`GET /api/cupons`), com uma mensagem enquanto não houver nenhum |
 
-Ao voltar de uma loja pelo nome no topo da página, o visitante reaparece em frente à fachada.
+O pedido e a conversa são os mesmos nos totens e nas páginas das lojas, que continuam em "Ver lojas em lista". Cada totem tem moldura e publicidade próprias em `frontend/public/texturas/totens/`; o contorno que dá volume à moldura e a posição da tela estão em `totemFormas.js`, e os títulos são escritos no código. O do shopping é o maior.
+
 
 #### Lojas
 
@@ -449,7 +452,9 @@ O site é feito em React com Vite, com um componente por arquivo em `frontend/sr
 | `Indiano.jsx`, `Shopping.jsx`, `Clube.jsx`, `pecas.jsx` | demais construções e peças comuns: vidro, portas abertas, sala interna e plantas |
 | `Jogador.jsx`, `Joystick.jsx` | câmera em primeira pessoa, teclado, mouse e toque |
 | `layout.js`, `colisao.js` | posições dos objetos e colisão no plano do chão |
-| `PainelShopping.jsx`, `PainelClube.jsx`, `Painel.jsx` | janelas de recomendações e de cupons |
+| `Totem.jsx`, `totemFormas.js`, `temas.js` | totens na praça e a tela de descanso |
+| `TotemRestaurante.jsx`, `PainelShopping.jsx`, `PainelClube.jsx`, `Painel.jsx` | telas ampliadas dos totens e a moldura comum |
+| `../usePedido.js`, `../useSessao.js`, `../Conversa.jsx` | pedido e conversa compartilhados entre os totens e as páginas das lojas |
 | `placas.js`, `useRecomendacoes.js`, `formato.js` | dados das moedas, consulta de recomendações e formato dos números |
 
 Os letreiros aceitam arte própria em `frontend/public/praca/placas/` (PNG de 1600 × 400): `sabor-na-mesa.png`, `casa-masala.png`, `shopping.png` e `clube-garfo-certo.png`. Sem o arquivo, a loja mostra o letreiro desenhado no código.

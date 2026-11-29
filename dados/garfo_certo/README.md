@@ -22,7 +22,7 @@ Na base original, os nomes de restaurantes vêm codificados e as categorias são
 | Bairros | fictícios: as 11 áreas originais viraram bairros de São Paulo, na ordem do volume de pedidos |
 | Culinárias | fictícias: distribuídas na proporção das culinárias de São Paulo no catálogo real do Kaggle de fevereiro de 2021 (`culinarias_sao_paulo.csv`), com a mesma culinária para restaurantes da mesma categoria original e da mesma rede |
 | Nomes de restaurantes | fictícios: gerados por LLM e conferidos para não repetir, não usar nomes de bairros e não coincidir com nenhum restaurante do catálogo real do Kaggle (conferência feita na geração) |
-| Lojas do projeto | o restaurante 125 representa a Sabor na Mesa (Mexicana) e o 2003, a Casa Masala (Indiana): em cada culinária, o restaurante fora de rede com mais pedidos |
+| Lojas do projeto | o restaurante 125 representa a Sabor na Mesa (Mexicana) e o 733, a Casa Masala (Indiana). A indiana de mais pedidos não tinha avaliação, então a identidade (nome, culinária e loja) foi trocada com um restaurante avaliado, fora de rede, de volume de pedidos igual ao da Sabor na Mesa; nota, bairro e pedidos continuam com o restaurante |
 | Nomes de clientes | fictícios: nome e inicial sorteados |
 | Datas | fictícias: as 4 semanas viraram 26/10 a 22/11/2026, com os mesmos dias da semana e 1 hora a mais no horário |
 

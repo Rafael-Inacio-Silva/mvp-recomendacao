@@ -8,9 +8,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 import api
-from modelo.praca import METODOS, montar_card, montar_indice, nota_ponderada, recomendar
+from modelo.praca import METODOS, montar_card, montar_indice, nota_ponderada, recomendar, vizinho_parecido
 from modelo.validacao_praca import validar_consulta
-from pipeline.base_ficticia import BAIRROS, PASTA_FICTICIA
+from pipeline.base_ficticia import BAIRROS, PASTA_FICTICIA, avaliar_lojas_parceiras
 
 precisa_da_base = pytest.mark.skipif(
     not os.path.exists(f"{PASTA_FICTICIA}/pedidos.csv.gz"),
@@ -197,3 +197,31 @@ def test_lojas_da_praca_e_erros(cliente_http):
     resposta = cliente_http.post("/api/praca/recomendacoes", json={"bairro": "Centro"})
     assert resposta.status_code == 400 and resposta.json()["errors"][0]["code"] == "unknown_bairro"
     assert cliente_http.get("/api/praca/clientes/abc").status_code == 400
+
+
+def test_vizinho_parecido_mostra_o_que_o_cliente_ainda_nao_pediu():
+    indice = base_pequena()
+    achado = vizinho_parecido(indice, 1)
+    # O cliente 1 pediu no Alfa; o vizinho também, e pede no Gama e no Delta – Moema
+    assert achado["id_cliente"] == 2
+    assert achado["em_comum"] == [0]
+    assert sorted(posicao for posicao, _ in achado["novidades"]) == [2, 4]
+    assert vizinho_parecido(indice, None) is None
+    # Quem só pediu num restaurante que ninguém mais usa não tem vizinho
+    assert vizinho_parecido(indice, 8) is None
+
+
+def test_loja_sem_avaliacao_troca_de_identidade_com_um_restaurante_avaliado():
+    tabela = pd.DataFrame({
+        "id_restaurante": [1, 2, 3, 4],
+        "nome": ["Loja A", "Loja B", "Perto", "Longe"],
+        "rede": [None, None, None, None],
+        "culinaria": ["Mexicana", "Indiana", "Salgados", "Pizza"],
+        "bairro": ["Lapa", "Moema", "Lapa", "Moema"],
+        "nota": [4.8, np.nan, 4.5, 4.9],
+        "loja": ["mexicano", "indiano", None, None],
+    })
+    nova = avaliar_lojas_parceiras(tabela, pd.Series({1: 180, 2: 11, 3: 175, 4: 900}))
+    assert nova.loc[2, ["nome", "culinaria", "loja", "nota"]].tolist() == ["Loja B", "Indiana", "indiano", 4.5]
+    assert nova.loc[1, ["nome", "culinaria"]].tolist() == ["Perto", "Salgados"]
+    assert pd.isna(nova.loc[1, "loja"])

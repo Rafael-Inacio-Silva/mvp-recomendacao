@@ -6,7 +6,7 @@ import Painel from './Painel'
 export default function PainelClube({ estado, repetir, fechar }) {
   const cupons = estado.dados?.cupons || []
   return (
-    <Painel loja="clube" subtitulo="Cupons de desconto" fechar={fechar}>
+    <Painel loja="clube" subtitulo="Garfo Certo · cupons de desconto" fechar={fechar}>
       <div className="corpoTotem">
         {estado.carregando && <p role="status">Procurando cupons…</p>}
         {!estado.carregando && !cupons.length && (

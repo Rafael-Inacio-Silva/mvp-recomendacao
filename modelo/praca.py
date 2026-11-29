@@ -128,6 +128,42 @@ def afinidade_user_user(indice, id_cliente, vizinhos=VIZINHOS):
     return afinidade, quantos
 
 
+def vizinho_parecido(indice, id_cliente, em_comum=3, novidades=2):
+    """O cliente mais parecido que já pediu em algum restaurante novo para este.
+
+    Prefere quem tem pelo menos 2 restaurantes em comum. É só informativo: não muda os três grupos.
+    """
+    pediu = indice["pediu"]
+    if id_cliente is None or id_cliente > pediu.shape[0]:
+        return None
+    posicao = id_cliente - 1
+    linha = pediu.getrow(posicao)
+    if linha.nnz == 0:
+        return None
+    normas = indice["normas_clientes"]
+    juntos = np.asarray((pediu @ linha.T).todense()).ravel()
+    semelhancas = juntos / (normas * normas[posicao] + 1e-12)
+    semelhancas[posicao] = 0
+    total_de_cada = np.asarray(pediu.sum(axis=1)).ravel()
+    # Só quem tem algo em comum e algum restaurante a mais
+    candidatos = np.flatnonzero((semelhancas > 0) & (total_de_cada > juntos))
+    if len(candidatos) == 0:
+        return None
+    fortes = candidatos[juntos[candidatos] >= 2]
+    if len(fortes):
+        candidatos = fortes
+    escolhido = candidatos[np.lexsort((candidatos, -semelhancas[candidatos]))[0]]
+
+    meus = set(linha.indices)
+    frequencia = indice["frequencia"].getrow(escolhido)
+    dele = sorted(zip(frequencia.indices, frequencia.data), key=lambda p: (-p[1], -indice["nota_ponderada"][p[0]], p[0]))
+    return {
+        "id_cliente": int(escolhido) + 1,
+        "em_comum": [int(i) for i, _ in dele if i in meus][:em_comum],
+        "novidades": [(int(i), int(q)) for i, q in dele if i not in meus][:novidades],
+    }
+
+
 # ---------------------------------------------------------------- pontuação e montagem dos grupos
 
 

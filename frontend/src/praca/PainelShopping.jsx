@@ -39,6 +39,42 @@ function Cartao({ item, visitar }) {
   )
 }
 
+// Simulação user-user: alguém com pedidos em comum e o que essa pessoa já provou a mais
+function GostoParecido({ dados, visitar }) {
+  return (
+    <section className="gostoParecido">
+      <h3>Quem tem gosto parecido com o seu</h3>
+      <p>
+        <strong>{dados.nome}</strong> também pede em {dados.em_comum.map((r) => r.nome).join(', ')}{' '}
+        e já pediu onde você ainda não foi:
+      </p>
+      <ul className="indicacoes">
+        {dados.novidades.map((item) => (
+          <li key={item.id_restaurante} className="indicacao">
+            <div className="linhaNome">
+              <h4>{item.nome}</h4>
+              <span className="estrela">
+                {item.nota_media == null ? 'Sem avaliação' : '★ ' + numero(item.nota_media)}
+              </span>
+            </div>
+            <p className="local">
+              {item.culinaria} · {item.bairro}
+            </p>
+            <p className="motivo">
+              {dados.nome} pediu aqui {item.pedidos_dele} {item.pedidos_dele > 1 ? 'vezes' : 'vez'}
+            </p>
+            {item.loja && (
+              <button className="botao" onClick={() => visitar(item.loja)}>
+                Ir ao totem da {casas[item.loja].nome}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 export default function PainelShopping({ estado, repetir, fechar, visitar }) {
   const dados = estado.dados
   const quem = dados?.cliente ? dados.cliente.nome : 'Visitante'
@@ -65,18 +101,7 @@ export default function PainelShopping({ estado, repetir, fechar, visitar }) {
             )}
           </section>
         ))}
-        {dados && (
-          <details>
-            <summary>Como a pontuação é calculada</summary>
-            <p>{dados.calculo.pontuacao}</p>
-            <p>Nota ponderada: {dados.calculo.nota_ponderada.formula}</p>
-            <ul>
-              {dados.limitacoes.map((texto) => (
-                <li key={texto}>{texto}</li>
-              ))}
-            </ul>
-          </details>
-        )}
+        {dados?.gosto_parecido && <GostoParecido dados={dados.gosto_parecido} visitar={visitar} />}
       </div>
     </Painel>
   )

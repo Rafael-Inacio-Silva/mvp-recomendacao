@@ -107,7 +107,7 @@ mvp-recomendacao/
 │   ├── recomendacao.py          # lojas, cardápio e sugestões
 │   ├── chat.py                  # validação das mensagens e conversas em memória
 │   ├── praca.py                 # bairros, lojas da praça, clientes de exemplo e recomendações
-│   ├── cupons.py                # cupons do Clube Garfo Certo (lista ainda vazia)
+│   ├── cupons.py                # cupons do Clube Vantagem (lista ainda vazia)
 │   └── erros.py                 # erros dos serviços, com código e texto
 ├── api.py                       # controller: rotas da API em FastAPI
 ├── frontend/                    # site em React e Vite
@@ -216,7 +216,7 @@ O controller não acessa os dados diretamente, e os serviços não conhecem HTTP
 | `GET /api/praca/clientes-exemplo` | clientes para testar: fiel, explorador, clientes das duas lojas e visitante |
 | `GET /api/praca/clientes/{id_cliente}` | resumo do cliente e restaurantes do histórico, com os pedidos distintos em cada um |
 | `POST /api/praca/recomendacoes` | recebe `{"id_cliente": ..., "bairro": ...}`, valida (RN-P07) e devolve os grupos ordenados, cada restaurante com nota média, nota ponderada, pontos e motivo, além do cálculo e das limitações |
-| `GET /api/cupons` | cupons do Clube Garfo Certo; por enquanto devolve a lista vazia (`{"ok": true, "cupons": []}`) |
+| `GET /api/cupons` | cupons do Clube Vantagem; por enquanto devolve a lista vazia (`{"ok": true, "cupons": []}`) |
 
 Todo erro volta no mesmo formato, com o campo, o código e um texto explicativo:
 
@@ -322,7 +322,7 @@ base da Meituan → preparar_base_ficticia.py → dados/garfo_certo (restaurante
 praça → API → serviço da praça → validação da consulta → índice em memória → três grupos → cards com pontos e motivo
 ```
 
-**Base fictícia.** `pipeline/base_ficticia.py` lê os pedidos de treino e de teste da Meituan e mantém as ligações entre clientes, restaurantes, datas e áreas, com identificadores novos. As 11 áreas viram bairros de São Paulo, pela ordem do volume de pedidos. Cada categoria original vira uma culinária: da maior categoria para a menor, cada uma vai para a culinária mais longe da sua meta na proporção de São Paulo (`culinarias_sao_paulo.csv`); os restaurantes sem categoria preenchem o que falta, e as unidades de uma rede ficam com a mesma culinária. As datas vão para 26/10 a 22/11/2026, com os mesmos dias da semana e 1 hora a mais. Os nomes vêm de `pipeline/nomes_ficticios.py`, que pede ao LLM nomes por culinária em lotes de até 60 e descarta os inválidos, repetidos ou iguais a bairros e, quando o catálogo real está na pasta, a restaurantes reais. As lojas do projeto ficam com os restaurantes fora de rede de mais pedidos na culinária delas: 125 (Sabor na Mesa) e 2003 (Casa Masala).
+**Base fictícia.** `pipeline/base_ficticia.py` lê os pedidos de treino e de teste da Meituan e mantém as ligações entre clientes, restaurantes, datas e áreas, com identificadores novos. As 11 áreas viram bairros de São Paulo, pela ordem do volume de pedidos. Cada categoria original vira uma culinária: da maior categoria para a menor, cada uma vai para a culinária mais longe da sua meta na proporção de São Paulo (`culinarias_sao_paulo.csv`); os restaurantes sem categoria preenchem o que falta, e as unidades de uma rede ficam com a mesma culinária. As datas vão para 26/10 a 22/11/2026, com os mesmos dias da semana e 1 hora a mais. Os nomes vêm de `pipeline/nomes_ficticios.py`, que pede ao LLM nomes por culinária em lotes de até 60 e descarta os inválidos, repetidos ou iguais a bairros e, quando o catálogo real está na pasta, a restaurantes reais. Cada loja do projeto começa no restaurante fora de rede de mais pedidos da culinária dela. Uma loja sem avaliação troca de identidade com um restaurante avaliado de volume parecido; ficam 125 (Sabor na Mesa) e 733 (Casa Masala).
 
 **Índice.** `dados_praca.py` carrega a base uma vez, na primeira consulta (cerca de 2 s), e `montar_indice` calcula:
 

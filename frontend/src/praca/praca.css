@@ -131,38 +131,123 @@
   opacity: 1;
 }
 
-/* Tela de entrada */
-.boasVindas {
+/* Quem é você: a praça gira ao fundo */
+.quemEVoce {
   position: absolute;
   inset: 0;
-  display: grid;
-  place-items: center;
-  padding: 20px;
+  display: flex;
   overflow-y: auto;
-  background: linear-gradient(#15251a33, #15251a88);
+  padding: 20px 14px;
+  background: linear-gradient(#15251a55, #15251aaa);
 }
-.boasVindas > div {
-  max-width: 440px;
-  padding: 28px 32px;
+.quemEVoce > div {
+  width: min(980px, 100%);
+  margin: auto;
+  padding: 26px 24px;
   text-align: center;
-  background: #fffcf6f5;
-  border-radius: 18px;
+  background: #fffcf6f2;
+  border-radius: 20px;
   box-shadow: 0 12px 40px #0004;
 }
-.boasVindas .palavra {
-  font-size: 1.8rem;
+.quemEVoce .palavra {
+  font-size: 1.6rem;
 }
-.boasVindas h1 {
+.quemEVoce h1 {
   font-size: 2.6rem;
-  margin: 14px 0 6px;
+  margin: 10px 0 6px;
 }
-.boasVindas .botao {
-  margin: 10px 0 4px;
-  padding: 0.8rem 1.8rem;
+.quemEVoce ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
 }
-.dicaEntrada {
-  color: var(--muted);
+.quemEVoce li {
+  display: flex;
+  width: 172px;
+}
+.quemEVoce li button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 16px 10px;
+  background: var(--cartao);
+  border: 2px solid var(--linha);
+  border-radius: 16px;
+  transition:
+    transform 0.15s,
+    border-color 0.15s;
+}
+.quemEVoce li button:hover,
+.quemEVoce li button:focus-visible {
+  transform: translateY(-4px);
+  border-color: var(--barro);
+}
+.quemEVoce li button[aria-current] {
+  border-color: var(--verde);
+}
+.quemEVoce li button > span {
   font-size: 0.9rem;
+  line-height: 1.3;
+}
+.quemEVoce li small {
+  margin-top: auto;
+  color: var(--muted);
+  line-height: 1.35;
+}
+/* Espaço da foto: mostra as iniciais enquanto o arquivo não existir */
+.quemEVoce li button > .retrato {
+  width: 112px;
+  height: 112px;
+  font-size: 2.2rem;
+}
+.retrato {
+  display: grid;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--cor);
+  color: white;
+  font-weight: 700;
+}
+.retrato img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.topoPraca .quem {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.topoPraca .retrato {
+  width: 32px;
+  height: 32px;
+  font-size: 0.8rem;
+}
+.topoPraca .quem button {
+  padding: 3px 10px;
+  border: 1px solid var(--linha);
+  border-radius: 8px;
+  background: white;
+}
+.gostoParecido {
+  margin-top: 18px;
+  border-top: 2px dashed var(--linha);
+}
+@media (max-width: 560px) {
+  .quemEVoce li {
+    width: calc(50% - 6px);
+  }
+  .quemEVoce li button > .retrato {
+    width: 84px;
+    height: 84px;
+  }
 }
 
 /* Joystick */
@@ -590,7 +675,8 @@ dialog.totem.shopping {
     gap: 6px 8px;
     padding: 8px 10px;
   }
-  .topoPraca label {
+  .topoPraca label,
+  .topoPraca .quem {
     order: 1;
     flex: 1 1 100%;
   }

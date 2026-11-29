@@ -2,7 +2,6 @@ import React, { useMemo } from 'react'
 import { caixaEmMetros, paredeComVaos, placaExtrudada, retangulo } from './alvenaria'
 import { FACHADA } from './layout'
 import Letreiro from './Letreiro'
-import Moeda from './Moeda'
 import {
   Arbusto,
   Caixa,
@@ -159,7 +158,7 @@ function Marquise() {
   )
 }
 
-export default function Shopping({ fachada, placa }) {
+export default function Shopping({ fachada }) {
   const geometrias = useMemo(() => {
     const frente = paredeComVaos(
       LARGURA,
@@ -285,7 +284,6 @@ export default function Shopping({ fachada, placa }) {
       ))}
 
       <Letreiro fachada={fachada} posicao={[0, 6.38, FRENTE + 0.12]} />
-      <Moeda {...placa} altura={8.65} frente={FRENTE - 0.4} fase={fachada.giro} />
     </>
   )
 }

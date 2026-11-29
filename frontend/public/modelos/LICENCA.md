@@ -85,7 +85,7 @@ Imagens próprias do projeto, no formato webp, em `frontend/public/texturas/`. O
 
 Os arquivos `-relevo.webp` são mapas normais calculados a partir das cores.
 
-## Restaurante indiano, shopping e Clube Garfo Certo
+## Restaurante indiano, shopping e Clube Vantagem
 
 Imagens próprias do projeto, no formato webp, em `frontend/public/texturas/`. As construções são montadas no código (`Indiano.jsx`, `Shopping.jsx` e `Clube.jsx`), com as peças comuns em `pecas.jsx`. Marcas, nomes e emblema são fictícios.
 

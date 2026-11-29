@@ -731,7 +731,7 @@ id_restaurante,nome,rede,culinaria,bairro,nota,faixa_preco,loja
 730,Açaí com Ginga,,Açaí,Tatuapé,5.0,2,
 731,Cozinha do Neco,,Brasileira,Pinheiros,4.65,1,
 732,Panela da Dona Berenice,,Brasileira,Lapa,4.56,2,
-733,Bolinhos da Lena,,Salgados,Lapa,4.53,3,
+733,Casa Masala Cozinha Indiana,,Indiana,Lapa,4.53,3,indiano
 734,Panela de Barro e Afeto – Lapa 2,Panela de Barro e Afeto,Brasileira,Lapa,5.0,4,
 735,Panelada da Quitéria – Pinheiros 1,Panelada da Quitéria,Brasileira,Pinheiros,4.81,1,
 736,Quentinha & Prosa – Lapa,Quentinha & Prosa,Marmita,Lapa,4.65,1,
@@ -2001,7 +2001,7 @@ id_restaurante,nome,rede,culinaria,bairro,nota,faixa_preco,loja
 2000,Sanduba da Lelé,,Lanches,Itaim Bibi,4.76,1,
 2001,Dona Nair do Fogão,,Brasileira,Pinheiros,4.43,1,
 2002,Tigela de Frutas,,Açaí,Liberdade,4.5,1,
-2003,Casa Masala Cozinha Indiana,,Indiana,Moema,,4,indiano
+2003,Bolinhos da Lena,,Salgados,Moema,,4,
 2004,Marmita da Sinhá – Butantã,Marmita da Sinhá,Brasileira,Butantã,4.89,4,
 2005,Pão na Chapa do Giba – Tatuapé 2,Pão na Chapa do Giba,Lanches,Tatuapé,4.92,4,
 2006,Gohan da Rô,,Japonesa,Lapa,5.0,5,

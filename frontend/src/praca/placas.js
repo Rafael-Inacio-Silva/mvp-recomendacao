@@ -8,9 +8,10 @@ function seloDaLoja(cupons, loja) {
 
 const textoDaNota = (nota) => (nota == null ? 'Sem nota' : numero(nota))
 
-// Conteúdo das placas das quatro fachadas
+// Conteúdo das placas das lojas e do clube
 export function montarPlacas(lojas, recomendacoes, cupons) {
   const cartoes = (recomendacoes?.grupos || []).flatMap((g) => g.restaurantes)
+  // O Shopping não tem placa: ele não é um restaurante e não tem nota própria
   const placas = {}
 
   for (const id of ['mexicano', 'indiano']) {
@@ -19,19 +20,10 @@ export function montarPlacas(lojas, recomendacoes, cupons) {
     const nota = loja ? loja.nota_media : indicada?.nota_media
     placas[id] = {
       nota: lojas || indicada ? textoDaNota(nota) : '…',
-      detalhe: '',
+      // A base não tem a quantidade de avaliações; o número é o de pedidos
+      detalhe: loja?.pedidos ? numero(loja.pedidos, 0) + ' pedidos' : '',
       ...seloDaLoja(cupons, id),
     }
-  }
-
-  // Shopping: melhor nota entre as indicações que não são as duas lojas
-  const demais = cartoes.filter((c) => !c.loja)
-  const notas = demais.map((c) => c.nota_media).filter((n) => n != null)
-  placas.shopping = {
-    nota: notas.length ? numero(Math.max(...notas)) : '…',
-    detalhe: notas.length ? demais.length + (demais.length > 1 ? ' indicações' : ' indicação') : '',
-    selo: cupons.some((c) => !c.loja) ? 'Cupom' : 'Sem cupom',
-    destaque: cupons.some((c) => !c.loja),
   }
 
   placas.clube = {

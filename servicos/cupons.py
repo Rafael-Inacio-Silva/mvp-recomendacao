@@ -1,4 +1,4 @@
-"""Serviço do Clube Garfo Certo: cupons exibidos na praça."""
+"""Serviço do Clube Vantagem: cupons exibidos na praça."""
 
 
 def listar_cupons():

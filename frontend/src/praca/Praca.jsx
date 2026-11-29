@@ -10,37 +10,39 @@ import Joystick from './Joystick'
 import PainelClube from './PainelClube'
 import PainelShopping from './PainelShopping'
 import TotemRestaurante from './TotemRestaurante'
+import { montarElenco, nomeDe } from './avatares'
+import QuemEVoce from './QuemEVoce'
+import Retrato from './Retrato'
+import { escolherPerfil, jaEscolheu, usePerfil } from '../perfil'
 import './praca.css'
 
 const CHAVE = 'garfo:praca'
-const PERFIL_PADRAO = 'explorador'
 const RESTAURANTES = ['mexicano', 'indiano']
 
-function Topo({ exemplos, bairros, cliente, bairro, escolherCliente, escolherBairro }) {
-  // Solta o foco do seletor para o WASD voltar a andar
-  const escolher = (acao) => (evento) => {
-    acao(evento.target.value)
-    evento.target.blur()
-  }
+function Topo({ pessoa, bairros, bairro, escolherBairro, trocarDePessoa }) {
   return (
     <header className="topoPraca">
       <span className="palavra">
         <Marca plataforma />
         Garfo Certo
       </span>
-      <label>
-        Cliente
-        <select value={cliente?.perfil || ''} onChange={escolher(escolherCliente)}>
-          {exemplos.map((e) => (
-            <option key={e.perfil} value={e.perfil}>
-              {(e.nome || 'Visitante') + ' — ' + e.descricao}
-            </option>
-          ))}
-        </select>
-      </label>
+      {pessoa && (
+        <span className="quem">
+          <Retrato key={pessoa.perfil} pessoa={pessoa} />
+          <strong>{nomeDe(pessoa)}</strong>
+          <button onClick={trocarDePessoa}>Trocar</button>
+        </span>
+      )}
       <label>
         Bairro
-        <select value={bairro || ''} onChange={escolher(escolherBairro)}>
+        <select
+          value={bairro || ''}
+          onChange={(evento) => {
+            escolherBairro(evento.target.value)
+            // Solta o foco do seletor para o WASD voltar a andar
+            evento.target.blur()
+          }}
+        >
           {bairros.map((b) => (
             <option key={b.bairro} value={b.bairro}>
               {b.bairro}
@@ -55,8 +57,10 @@ function Topo({ exemplos, bairros, cliente, bairro, escolherCliente, escolherBai
 
 export default function Praca() {
   const [salvo] = useState(() => lerSessao(CHAVE, {}))
-  const [entrou, setEntrou] = useState(Boolean(salvo.entrou))
-  const [escolha, setEscolha] = useState({ perfil: salvo.perfil, bairro: salvo.bairro })
+  // Depois de recarregar a página, a tela "Quem é você?" volta a aparecer
+  const [entrou, setEntrou] = useState(jaEscolheu)
+  const perfil = usePerfil()
+  const [bairroEscolhido, setBairroEscolhido] = useState(salvo.bairro)
   const [perto, setPerto] = useState(null)
   const [aberto, setAberto] = useState(null)
   const [saindo, setSaindo] = useState(false)
@@ -74,11 +78,10 @@ export default function Praca() {
   const [cupons, repetirCupons] = useConsulta('cupons')
 
   const listaExemplos = exemplos.dados || []
-  const cliente =
-    listaExemplos.find((e) => e.perfil === escolha.perfil) ||
-    listaExemplos.find((e) => e.perfil === PERFIL_PADRAO) ||
-    listaExemplos[0]
-  const bairro = escolha.bairro || cliente?.bairro
+  // O elenco já separa quem é jogável de quem será NPC
+  const elenco = montarElenco(listaExemplos, perfil)
+  const cliente = elenco.jogador
+  const bairro = bairroEscolhido || cliente?.bairro
   const [recomendacoes, repetirRecomendacoes] = useRecomendacoes(
     Boolean(cliente),
     cliente?.id_cliente ?? null,
@@ -92,9 +95,9 @@ export default function Praca() {
 
   const salvar = useCallback(
     (extra) => {
-      gravarSessao(CHAVE, { entrou, ...escolha, posicao: posicao.current, ...extra })
+      gravarSessao(CHAVE, { bairro: bairroEscolhido, posicao: posicao.current, ...extra })
     },
-    [entrou, escolha],
+    [bairroEscolhido],
   )
 
   // Guarda a posição ao sair da praça e ao recarregar a página
@@ -165,10 +168,24 @@ export default function Praca() {
     tela?.requestPointerLock?.()?.catch?.(() => {})
   }
 
-  function entrar() {
+  function entrarComo(pessoa) {
     document.activeElement?.blur()
+    // Outra pessoa começa do ponto inicial; a mesma continua de onde estava
+    if (pessoa.perfil !== perfil) {
+      Object.assign(posicao.current, INICIO)
+      setBairroEscolhido(undefined)
+      setTeleporte((n) => n + 1)
+    }
+    escolherPerfil(pessoa.perfil)
     setEntrou(true)
     travarMouse()
+  }
+
+  function trocarDePessoa() {
+    document.exitPointerLock?.()
+    joystick.current = { frente: 0, lado: 0 }
+    setAberto(null)
+    setEntrou(false)
   }
 
   const falhas = [
@@ -206,41 +223,23 @@ export default function Praca() {
       )}
 
       {!entrou && (
-        <div className="boasVindas">
-          <div>
-            <span className="palavra">
-              <Marca plataforma />
-              Garfo Certo
-            </span>
-            <h1>Onde pedir hoje?</h1>
-            <p>
-              Passeie pela praça e use os totens: monte um pedido na Sabor na Mesa ou na Casa
-              Masala, veja indicações no Shopping e passe no Clube.
-            </p>
-            <button className="botao" onClick={entrar}>
-              Entrar na praça
-            </button>
-            <p className="dicaEntrada">
-              {toque
-                ? 'Use a alavanca para andar e arraste a tela para olhar.'
-                : 'WASD anda, o mouse olha e a tecla E interage.'}
-            </p>
-            <a className="link" href="#/lojas">
-              Ver lojas em lista
-            </a>
-          </div>
-        </div>
+        <QuemEVoce
+          pessoas={listaExemplos}
+          estado={exemplos}
+          repetir={repetirExemplos}
+          ultimo={perfil}
+          escolher={entrarComo}
+        />
       )}
 
       {entrou && (
         <>
           <Topo
-            exemplos={listaExemplos}
+            pessoa={cliente}
             bairros={bairros.dados || []}
-            cliente={cliente}
             bairro={bairro}
-            escolherCliente={(perfil) => setEscolha({ perfil })}
-            escolherBairro={(novo) => setEscolha({ perfil: cliente?.perfil, bairro: novo })}
+            escolherBairro={setBairroEscolhido}
+            trocarDePessoa={trocarDePessoa}
           />
           {!toque && travado && <span className="mira" aria-hidden="true" />}
           {fachadaPerto && !aberto && !saindo && (

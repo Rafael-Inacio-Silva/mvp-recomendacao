@@ -9,7 +9,7 @@ const ARQUIVOS = {
   mexicano: 'sabor-na-mesa',
   indiano: 'casa-masala',
   shopping: 'shopping',
-  clube: 'clube-garfo-certo',
+  clube: 'clube-vantagem',
 }
 
 // Letreiro preso à parede; enquanto não houver imagem, mostra o nome desenhado no código

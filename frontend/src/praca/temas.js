@@ -34,9 +34,9 @@ export const TEMAS = {
     filete: '#c9a75c',
   },
   clube: {
-    titulo: 'Clube Garfo Certo',
-    destaque: 'Clube Garfo Certo',
-    chamada: 'Veja os cupons',
+    titulo: 'Clube Vantagem',
+    destaque: 'Clube Vantagem',
+    chamada: 'Garfo Certo · cupons',
     cor: '#1f5237',
     escuro: '#0b2417',
     lateral: '#123524',

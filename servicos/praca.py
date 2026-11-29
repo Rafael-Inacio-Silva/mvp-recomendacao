@@ -3,7 +3,7 @@
 import numpy as np
 
 from dados_praca import BaseIndisponivel, carregar_praca
-from modelo.praca import METODO_PADRAO, PONTOS_AVALIACAO, PONTOS_SINAL, montar_card, recomendar
+from modelo.praca import METODO_PADRAO, PONTOS_AVALIACAO, PONTOS_SINAL, montar_card, recomendar, vizinho_parecido
 from modelo.validacao_praca import validar_consulta
 from pipeline.base_ficticia import BAIRROS
 from servicos.erros import EntradaInvalida, Indisponivel, NaoEncontrado, com_mensagens, erro
@@ -51,6 +51,7 @@ def listar_lojas():
             "bairro": linha["bairro"],
             "nota_media": None if np.isnan(linha["nota"]) else float(linha["nota"]),
             "nota_ponderada": round(float(indice["nota_ponderada"][posicao]), 2),
+            "pedidos": int(indice["pedidos_por_restaurante"][posicao]),
             "cardapio": f"/api/lojas/{linha['loja']}/cardapio",
         }
         for posicao, linha in lojas.iterrows()
@@ -122,6 +123,31 @@ def clientes_de_exemplo():
     return exemplos
 
 
+def gosto_parecido(indice, id_cliente):
+    """Um cliente de gosto parecido (user-user) e o que ele pede que este ainda não experimentou."""
+    achado = vizinho_parecido(indice, id_cliente) if id_cliente is not None else None
+    if achado is None:
+        return None
+    restaurantes = indice["restaurantes"]
+
+    def resumo(posicao):
+        linha = restaurantes.iloc[posicao]
+        return {
+            "id_restaurante": int(linha["id_restaurante"]),
+            "nome": linha["nome"],
+            "culinaria": linha["culinaria"],
+            "bairro": linha["bairro"],
+            "nota_media": None if np.isnan(linha["nota"]) else float(linha["nota"]),
+            "loja": linha["loja"] if isinstance(linha["loja"], str) else None,
+        }
+
+    return {
+        "nome": indice["clientes"].at[achado["id_cliente"], "nome"],
+        "em_comum": [resumo(posicao) for posicao in achado["em_comum"]],
+        "novidades": [{**resumo(posicao), "pedidos_dele": quantos} for posicao, quantos in achado["novidades"]],
+    }
+
+
 def recomendar_na_praca(corpo):
     """Valida a consulta e devolve os grupos ordenados, com os pontos e o motivo de cada restaurante."""
     indice = carregar()
@@ -148,6 +174,7 @@ def recomendar_na_praca(corpo):
 
     parametros = indice["parametros"]
     return {
+        "gosto_parecido": gosto_parecido(indice, id_cliente),
         "ok": True,
         "cliente": resumo_do_cliente(indice, id_cliente) if id_cliente is not None else None,
         "bairro": bairro,

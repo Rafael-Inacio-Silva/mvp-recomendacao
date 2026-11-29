@@ -12,7 +12,7 @@ import {
 import { FACHADA } from './layout'
 import Letreiro from './Letreiro'
 import { Arandela } from './MexicanoEnfeites'
-import Moeda from './Moeda'
+import CupomGirando from './CupomGirando'
 import {
   Arbusto,
   Caixa,
@@ -353,7 +353,13 @@ export default function Clube({ fachada, placa }) {
       ))}
 
       <Letreiro fachada={fachada} posicao={[0, 4.55, FRENTE + 0.08]} />
-      <Moeda {...placa} altura={8.75} frente={FRENTE + 0.25} fase={fachada.giro} />
+      <CupomGirando
+        imagem={cupom}
+        destaque={placa.destaque}
+        selo={placa.selo}
+        posicao={[0, 8.75, FRENTE + 0.25]}
+        fase={fachada.giro}
+      />
     </>
   )
 }

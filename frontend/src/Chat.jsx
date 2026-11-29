@@ -2,6 +2,7 @@ import React from 'react'
 import { foto, rota } from './casas'
 import { Icone } from './ui'
 import Conversa from './Conversa'
+import { usePerfil } from './perfil'
 
 const TEMAS = [
   ['prato', 'Cardápio e ingredientes'],
@@ -11,6 +12,7 @@ const TEMAS = [
 
 // Página da conversa
 export default function Chat({ loja, casa, ativa }) {
+  const perfil = usePerfil()
   return (
     <section hidden={!ativa}>
       <div className="hero chatHero" style={{ '--capa': 'url(' + foto(casa.capaChat) + ')' }}>
@@ -24,7 +26,7 @@ export default function Chat({ loja, casa, ativa }) {
       </div>
 
       <div className="largura colChat">
-        <Conversa loja={loja} casa={casa} ativa={ativa} />
+        <Conversa key={perfil} loja={loja} casa={casa} ativa={ativa} />
 
         <aside className="painel ajuda">
           <h2>Posso ajudar com</h2>

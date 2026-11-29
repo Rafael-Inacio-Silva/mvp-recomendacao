@@ -199,6 +199,29 @@ def escolher_lojas_parceiras(restaurantes, pedidos_por_restaurante):
     return parceiros
 
 
+def avaliar_lojas_parceiras(tabela, pedidos_por_restaurante):
+    """Loja parceira sem avaliação troca de identidade com um restaurante avaliado.
+
+    Entram os restaurantes fora de rede, com nota e sem loja; vence o de volume de pedidos mais
+    próximo ao da loja parceira já avaliada com mais pedidos (empate: o menor identificador).
+    Nome, culinária e loja são rótulos fictícios; nota, bairro e pedidos continuam com o restaurante.
+    """
+    tabela = tabela.copy()
+    pedidos = tabela["id_restaurante"].map(pedidos_por_restaurante).fillna(0)
+    avaliadas = tabela["loja"].notna() & tabela["nota"].notna()
+    if not avaliadas.any():
+        return tabela
+    referencia = pedidos[avaliadas].max()
+    for origem in tabela.index[tabela["loja"].notna() & tabela["nota"].isna()]:
+        candidatos = tabela.index[tabela["loja"].isna() & tabela["rede"].isna() & tabela["nota"].notna()]
+        if candidatos.empty:
+            continue
+        destino = min(candidatos, key=lambda i: (abs(pedidos[i] - referencia), tabela.at[i, "id_restaurante"]))
+        for coluna in ("nome", "culinaria", "loja"):
+            tabela.at[origem, coluna], tabela.at[destino, coluna] = tabela.at[destino, coluna], tabela.at[origem, coluna]
+    return tabela
+
+
 def nomes_de_clientes(quantidade, gerador):
     """Nome e inicial do sobrenome, como aparecem num app de delivery."""
     nomes = gerador.choice(NOMES_DE_CLIENTES, size=quantidade)
@@ -240,6 +263,10 @@ def montar_base(pedidos, restaurantes, nomes, bairros, gerador):
         "faixa_preco": restaurantes["wm_poi_id"].map(faixa_de_preco(pedidos)).fillna(2).astype(int),
         "loja": loja,
     })
+
+    tabela_restaurantes = avaliar_lojas_parceiras(
+        tabela_restaurantes, pedidos_por_restaurante.rename(index=novo_restaurante)
+    )
 
     # Clientes em ordem sorteada, para que o número não revele a ordem da base original
     clientes = gerador.permutation(pedidos["user_id"].unique())

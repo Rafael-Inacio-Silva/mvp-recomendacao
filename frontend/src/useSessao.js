@@ -29,7 +29,7 @@ export function useSessao(chave, criar) {
       gravarSessao(chave, proximo)
       ouvintes.forEach((ouvinte) => ouvinte())
     },
-    [chave],
+    [chave, criar],
   )
   return [valor, alterar]
 }

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { consultar } from './api'
 import { foto } from './casas'
 import { Aviso, Icone } from './ui'
+import { usePerfil } from './perfil'
 import { useSessao } from './useSessao'
 
 function novaConversa() {
@@ -36,7 +37,8 @@ function Mensagens({ loja, casa, mensagens, pendente, lista }) {
 
 // Conversa com a assistente da loja; o histórico fica na sessão da aba e na memória da API
 export default function Conversa({ loja, casa, ativa }) {
-  const chaveSessao = 'pratotech:chat:' + loja.loja
+  const perfil = usePerfil()
+  const chaveSessao = 'pratotech:chat:' + perfil + ':' + loja.loja
   const [conversa, setConversa] = useSessao(chaveSessao, novaConversa)
   const [texto, setTexto] = useState('')
   const [pendente, setPendente] = useState('')

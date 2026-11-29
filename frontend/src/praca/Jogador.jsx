@@ -2,7 +2,6 @@ import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import {
   ALCANCE_TOTEM,
-  ALTURA_OLHOS,
   CAIXAS,
   CIRCULOS,
   FACHADAS,
@@ -17,6 +16,11 @@ import { FORMAS } from './totemFormas'
 const VELOCIDADE = 4.5
 const CORRIDA = 7.5
 const GIRO_TECLADO = 1.8
+// Câmera atrás da personagem, mirando a altura do pescoço
+const DISTANCIA_CAMERA = 3.6
+const ALTURA_DO_PIVO = 1.5
+const INCLINACAO = { minima: -0.85, maxima: 0.3, inicial: -0.2 }
+const VIRADA = 12
 // Aproximação da câmera na tela do totem
 const DURACAO_DO_ZOOM = 0.7
 const MUNDO = { caixas: CAIXAS, circulos: CIRCULOS, limite: LIMITE, raio: RAIO_JOGADOR }
@@ -33,7 +37,27 @@ const TECLAS = [
   'ShiftRight',
 ]
 
-// Câmera em primeira pessoa; antes da entrada, gira em volta da fonte
+// Distância que a câmera pode recuar sem entrar numa construção ou na fonte
+function distanciaLivre(pivo, direcao) {
+  for (let recuo = 0.3; recuo <= DISTANCIA_CAMERA; recuo += 0.1) {
+    const x = pivo.x - direcao.x * recuo
+    const z = pivo.z - direcao.z * recuo
+    const bate =
+      CAIXAS.some(
+        (c) => x > c.minX - 0.15 && x < c.maxX + 0.15 && z > c.minZ - 0.15 && z < c.maxZ + 0.15,
+      ) || CIRCULOS.some((c) => c.raio >= 1 && Math.hypot(x - c.x, z - c.z) < c.raio + 0.15)
+    if (bate) return Math.max(0.6, recuo - 0.25)
+  }
+  return DISTANCIA_CAMERA
+}
+
+// Diferença de ângulo pelo caminho mais curto
+function diferencaDeAngulo(de, para) {
+  const volta = Math.PI * 2
+  return ((((para - de + Math.PI) % volta) + volta) % volta) - Math.PI
+}
+
+// Câmera em terceira pessoa; antes da entrada, gira em volta da fonte
 export default function Jogador({
   posicao,
   joystick,
@@ -47,7 +71,8 @@ export default function Jogador({
   const tela = useThree((estado) => estado.gl.domElement)
   const emPe = useThree((estado) => estado.size.width < estado.size.height)
   const teclas = useRef(new Set())
-  const olhar = useRef({ giro: posicao.current.giro, inclinacao: 0.08 })
+  const olhar = useRef({ giro: posicao.current.giro, inclinacao: INCLINACAO.inicial })
+  const recuo = useRef(DISTANCIA_CAMERA)
   const perto = useRef(null)
   const tempo = useRef(0)
   // 0 é a visão de quem anda; 1, a tela do totem
@@ -62,7 +87,8 @@ export default function Jogador({
   // Depois de um salto, olha na direção do novo lugar
   useEffect(() => {
     if (!teleporte) return
-    olhar.current = { giro: posicao.current.giro, inclinacao: 0.04 }
+    olhar.current = { giro: posicao.current.giro, inclinacao: INCLINACAO.inicial }
+    posicao.current.rumo = posicao.current.giro
     zoom.current = 0
   }, [teleporte])
 
@@ -80,7 +106,10 @@ export default function Jogador({
     function girar(dx, dy, sensibilidade) {
       const alvo = olhar.current
       alvo.giro -= dx * sensibilidade
-      alvo.inclinacao = Math.min(1.2, Math.max(-1.2, alvo.inclinacao - dy * sensibilidade))
+      alvo.inclinacao = Math.min(
+        INCLINACAO.maxima,
+        Math.max(INCLINACAO.minima, alvo.inclinacao - dy * sensibilidade),
+      )
     }
     function pressionar(evento) {
       if (!TECLAS.includes(evento.code) || evento.target.closest?.('select, input, dialog')) return
@@ -142,6 +171,8 @@ export default function Jogador({
 
     const ponto = posicao.current
     const aperta = (...codigos) => codigos.some((c) => teclas.current.has(c))
+    if (ponto.rumo === undefined) ponto.rumo = ponto.giro
+    ponto.movimento = 'parado'
 
     if (!pausado) {
       if (aperta('ArrowLeft')) olhar.current.giro += GIRO_TECLADO * passo
@@ -155,19 +186,44 @@ export default function Jogador({
       if (tamanho > 0.05) {
         // Na diagonal, a velocidade não soma
         const escala = 1 / Math.max(1, tamanho)
-        const avanco = (aperta('ShiftLeft', 'ShiftRight') ? CORRIDA : VELOCIDADE) * passo * escala
+        const correndo = aperta('ShiftLeft', 'ShiftRight')
+        const avanco = (correndo ? CORRIDA : VELOCIDADE) * passo * escala
         const seno = Math.sin(olhar.current.giro)
         const cosseno = Math.cos(olhar.current.giro)
-        ponto.x += (-seno * frente + cosseno * lado) * avanco
-        ponto.z += (-cosseno * frente - seno * lado) * avanco
+        const dx = -seno * frente + cosseno * lado
+        const dz = -cosseno * frente - seno * lado
+        ponto.x += dx * avanco
+        ponto.z += dz * avanco
         resolverColisao(ponto, MUNDO)
+        // A personagem vira aos poucos para o lado em que anda
+        const rumo = Math.atan2(-dx, -dz)
+        ponto.rumo += diferencaDeAngulo(ponto.rumo, rumo) * Math.min(1, passo * VIRADA)
+        ponto.movimento = correndo ? 'correr' : 'andar'
       }
     }
 
     // Pausado, a direção guardada não muda: é a que vale ao fechar o totem
     if (!pausado) ponto.giro = olhar.current.giro
-    camera.position.set(ponto.x, ALTURA_OLHOS, ponto.z)
-    camera.rotation.set(olhar.current.inclinacao, olhar.current.giro, 0)
+    const { giro, inclinacao } = olhar.current
+    const direcao = {
+      x: -Math.sin(giro) * Math.cos(inclinacao),
+      y: Math.sin(inclinacao),
+      z: -Math.cos(giro) * Math.cos(inclinacao),
+    }
+    const pivo = { x: ponto.x, y: ALTURA_DO_PIVO, z: ponto.z }
+    // Encurta na hora ao encostar numa parede e volta devagar
+    const livre = distanciaLivre(pivo, direcao)
+    recuo.current =
+      livre < recuo.current
+        ? livre
+        : recuo.current + (livre - recuo.current) * Math.min(1, passo * 4)
+    const base = {
+      x: pivo.x - direcao.x * recuo.current,
+      y: Math.max(0.35, pivo.y - direcao.y * recuo.current),
+      z: pivo.z - direcao.z * recuo.current,
+    }
+    camera.position.set(base.x, base.y, base.z)
+    camera.rotation.set(inclinacao, giro, 0)
 
     if (foco) {
       // Quanto maior a tela, mais longe a câmera para
@@ -182,14 +238,14 @@ export default function Jogador({
     if (zoom.current > 0 && alvoDoZoom.current) {
       const alvo = alvoDoZoom.current
       const t = zoom.current * zoom.current * (3 - 2 * zoom.current)
-      camera.position.x += (alvo.x - ponto.x) * t
-      camera.position.y += (alvo.altura - ALTURA_OLHOS) * t
-      camera.position.z += (alvo.z - ponto.z) * t
+      camera.position.set(
+        base.x + (alvo.x - base.x) * t,
+        base.y + (alvo.altura - base.y) * t,
+        base.z + (alvo.z - base.z) * t,
+      )
       // Gira pelo caminho mais curto
-      const volta = Math.PI * 2
-      const diferenca =
-        ((((alvo.giro - olhar.current.giro + Math.PI) % volta) + volta) % volta) - Math.PI
-      camera.rotation.set(olhar.current.inclinacao * (1 - t), olhar.current.giro + diferenca * t, 0)
+      const diferenca = diferencaDeAngulo(giro, alvo.giro)
+      camera.rotation.set(inclinacao * (1 - t), giro + diferenca * t, 0)
     }
 
     const proxima = FACHADAS.find((fachada) => {

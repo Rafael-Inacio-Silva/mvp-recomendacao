@@ -416,10 +416,10 @@ Abra [o site local](http://127.0.0.1:5173/): o site é a **praça virtual da Foo
 | Ação | Computador | Celular |
 |---|---|---|
 | Andar | `W` `A` `S` `D` (ou setas para cima e para baixo); `Shift` corre | alavanca na tela |
-| Olhar | clique na praça para travar o mouse, `Esc` solta; as setas para os lados também giram | arrastar a tela |
+| Olhar | clique na praça para travar o mouse e girar a câmera em volta da personagem, `Esc` solta; as setas para os lados também giram | arrastar a tela |
 | Interagir | chegar perto de um totem e apertar `E` | botão que aparece perto do totem |
 
-Ao abrir ou recarregar a página, a tela **"Quem é você?"** aparece com a praça girando ao fundo: a pessoa escolhida é a jogadora. **Trocar**, no topo, volta à escolha sem recarregar. O pedido e a conversa são guardados por pessoa na sessão da aba. As fotos são opcionais, em `frontend/public/praca/avatares/` (`fiel.png`, `explorador.png`, `cliente_mexicano.png`, `cliente_indiano.png` e `visitante.png`, quadradas); `avatares.js` já separa quem é jogável de quem será NPC.
+Ao abrir ou recarregar a página, a tela **"Quem é você?"** aparece com a praça girando ao fundo: a pessoa escolhida é a jogadora. A praça é vista em terceira pessoa: a câmera fica atrás da personagem, que vira para o lado em que anda e corre com `Shift`. **Trocar**, no topo, volta à escolha sem recarregar. O pedido e a conversa são guardados por pessoa na sessão da aba. As fotos são opcionais, em `frontend/public/praca/avatares/` (`fiel.png`, `explorador.png`, `cliente_mexicano.png`, `cliente_indiano.png` e `visitante.png`, quadradas); `avatares.js` já separa quem é jogável de quem será NPC.
 
 Cada pessoa fica no próprio bairro, mostrado no topo e usado nos populares da região; o visitante fica em Pinheiros. Sobre os dois restaurantes gira uma moeda com a nota e o número de pedidos (a base não tem a quantidade de avaliações), com uma segunda moeda quando há cupom; sobre o clube gira um cupom. O Shopping não tem placa de nota:
 
@@ -454,7 +454,8 @@ O site é feito em React com Vite, com um componente por arquivo em `frontend/sr
 | `Ceu.jsx`, `Moeda.jsx`, `Letreiro.jsx` | céu em panorama, moedas de nota, letreiros das lojas e, em `CupomGirando.jsx`, o cupom do clube |
 | `Mexicano.jsx`, `MexicanoEnfeites.jsx`, `alvenaria.js` | restaurante mexicano com vãos abertos, interior e enfeites |
 | `Indiano.jsx`, `Shopping.jsx`, `Clube.jsx`, `pecas.jsx` | demais construções e peças comuns: vidro, portas abertas, sala interna e plantas |
-| `Jogador.jsx`, `Joystick.jsx` | câmera em primeira pessoa, teclado, mouse e toque |
+| `Jogador.jsx`, `Joystick.jsx` | câmera em terceira pessoa, que se aproxima ao encostar numa parede, teclado, mouse e toque |
+| `Personagem.jsx` | personagem animada (parada, andando e correndo), com a camisa na cor do perfil |
 | `layout.js`, `colisao.js` | posições dos objetos e colisão no plano do chão |
 | `Totem.jsx`, `totemFormas.js`, `temas.js` | totens na praça e a tela de descanso |
 | `TotemRestaurante.jsx`, `PainelShopping.jsx`, `PainelClube.jsx`, `Painel.jsx` | telas ampliadas dos totens e a moldura comum |

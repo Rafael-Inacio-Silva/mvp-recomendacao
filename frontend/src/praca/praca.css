@@ -39,18 +39,6 @@
 }
 
 /* Elementos sobre a cena */
-.mira {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 6px;
-  height: 6px;
-  margin: -3px;
-  border-radius: 50%;
-  background: white;
-  box-shadow: 0 0 0 1px #0007;
-  pointer-events: none;
-}
 .interagir {
   position: absolute;
   left: 50%;

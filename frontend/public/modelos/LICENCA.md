@@ -1,6 +1,6 @@
 # Créditos dos modelos 3D e das texturas
 
-Os modelos do Quaternius são publicados sob [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (domínio público). A fonte, os bancos, as mesas, os postes e as texturas são próprios do projeto.
+Os modelos do Quaternius (árvores e personagem) são publicados sob [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (domínio público). A fonte, os bancos, as mesas, os postes e as texturas são próprios do projeto.
 
 ## Quaternius
 
@@ -10,6 +10,12 @@ Os modelos do Quaternius são publicados sob [CC0 1.0](https://creativecommons.o
 |---|---|---|
 | `arvores/arvore.glb` | árvore de copa redonda | [poly.pizza/m/qZtx0AHhcy](https://poly.pizza/m/qZtx0AHhcy) |
 | `arvores/pinheiro.glb` | pinheiro | [poly.pizza/m/79gmlLnweB](https://poly.pizza/m/79gmlLnweB) |
+
+Personagem de [Quaternius](https://quaternius.com), baixada pelo Poly Pizza, com o esqueleto e as animações no mesmo arquivo. A cor da camisa muda no código, conforme o perfil.
+
+| Arquivo | Uso na praça | Origem |
+|---|---|---|
+| `personagens/mulher.glb` | personagem de quem joga, com as animações parada, andando e correndo | [poly.pizza/m/jpKRgGDxhk](https://poly.pizza/m/jpKRgGDxhk) |
 
 As texturas originais foram separadas dos modelos, para as duas árvores usarem a mesma casca. A geometria e o mapeamento UV não mudaram.
 

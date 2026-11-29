@@ -5,9 +5,10 @@ import Cenario from './Cenario'
 import Ceu from './Ceu'
 import Fachada from './Fachada'
 import Jogador from './Jogador'
+import Personagem from './Personagem'
 import Totem from './Totem'
 
-export default function Cena({ placas, ...jogador }) {
+export default function Cena({ placas, cor, ...jogador }) {
   return (
     <Canvas shadows="percentage" dpr={[1, 1.75]} camera={{ fov: 70, near: 0.1, far: 130 }}>
       {/* A névoa tem a cor do horizonte do céu */}
@@ -40,6 +41,9 @@ export default function Cena({ placas, ...jogador }) {
         {FACHADAS.map((fachada) => (
           <Totem key={fachada.id} fachada={fachada} />
         ))}
+      </Suspense>
+      <Suspense fallback={null}>
+        <Personagem posicao={jogador.posicao} cor={cor} visivel={jogador.entrou && !jogador.foco} />
       </Suspense>
       <Jogador {...jogador} />
     </Canvas>

@@ -10,7 +10,7 @@ import Joystick from './Joystick'
 import PainelClube from './PainelClube'
 import PainelShopping from './PainelShopping'
 import TotemRestaurante from './TotemRestaurante'
-import { montarElenco, nomeDe } from './avatares'
+import { AVATARES, montarElenco, nomeDe } from './avatares'
 import QuemEVoce from './QuemEVoce'
 import Retrato from './Retrato'
 import { escolherPerfil, jaEscolheu, usePerfil } from '../perfil'
@@ -183,6 +183,7 @@ export default function Praca() {
       <div className="areaCena" ref={area} onClick={entrou ? travarMouse : undefined}>
         <Cena
           placas={placas}
+          cor={AVATARES[cliente?.perfil]?.cor}
           posicao={posicao}
           joystick={joystick}
           entrou={entrou}
@@ -215,7 +216,6 @@ export default function Praca() {
       {entrou && (
         <>
           <Topo pessoa={cliente} bairro={bairro} trocarDePessoa={trocarDePessoa} />
-          {!toque && travado && <span className="mira" aria-hidden="true" />}
           {fachadaPerto && !aberto && !saindo && (
             <button className="interagir" onClick={interagir}>
               <kbd>E</kbd>

@@ -60,7 +60,10 @@ export const SUPERFICIE = {
       float brilho = pow(max(dot(refletido, normalize(sol)), 0.0), 180.0);
       // Cristas dos anéis pegam luz, para as ondas aparecerem mesmo olhando de cima
       float crista = smoothstep(0.035, 0.17, length(i));
-      vec3 reflexo = corDoCeu(refletido);
+      // Do céu, a água aproveita a claridade e as nuvens; o tom fica sempre azul
+      vec3 ceuRefletido = corDoCeu(refletido);
+      float claridade = dot(ceuRefletido, vec3(0.2126, 0.7152, 0.0722));
+      vec3 reflexo = mix(claridade * vec3(0.5, 0.94, 1.3), ceuRefletido, 0.06);
       // Tom azul suave, que ainda deixa ver o fundo
       float opacidade = clamp(0.4 + fresnel * 0.55 + crista * 0.14 + brilho, 0.0, 0.94);
       vec3 fundo = vec3(0.09, 0.34, 0.5);

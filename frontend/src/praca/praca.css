@@ -92,7 +92,7 @@
   background: var(--barro);
   color: white;
   font:
-    700 1.1rem/1 'DM Sans Variable',
+    700 1.1rem/1 'Montserrat Variable',
     sans-serif;
 }
 .ajudaPraca {
@@ -696,5 +696,19 @@ dialog.totem.shopping {
     transform: none;
     max-width: calc(100% - 190px);
     text-align: left;
+  }
+}
+
+/* Logo FoodVille na praça */
+.topoPraca .logo {
+  height: 34px;
+}
+.quemEVoce .logo {
+  height: 66px;
+  margin: 0 auto;
+}
+@media (max-width: 730px) {
+  .topoPraca .logo {
+    height: 28px;
   }
 }

@@ -1,6 +1,6 @@
 # Arquitetura — MVP de recomendação de itens
 
-Elaborada a partir das propostas da [Sabor na Mesa](mexicano/proposta.md), da [Casa Masala](indiano/proposta.md) e do [Garfo Certo](restaurantes/proposta.md), este para a recomendação personalizada de restaurantes da praça virtual ([seção 7](#7-praça-virtual-do-garfo-certo)). O mesmo código atende mais de uma loja: cada loja tem a sua pasta de dados, e o pipeline, as regras e a avaliação são executados para todas. O backend (a API em FastAPI) fica no Render, e o site, na Vercel.
+Elaborada a partir das propostas da [Sabor na Mesa](mexicano/proposta.md), da [Casa Masala](indiano/proposta.md) e da [praça da FoodVille](restaurantes/proposta.md), este para a recomendação personalizada de restaurantes da praça virtual ([seção 7](#7-praça-virtual-da-foodville)). O mesmo código atende mais de uma loja: cada loja tem a sua pasta de dados, e o pipeline, as regras e a avaliação são executados para todas. O backend (a API em FastAPI) fica no Render, e o site, na Vercel.
 
 ## 1. Visão geral
 
@@ -72,7 +72,7 @@ mvp-recomendacao/
 │   ├── arquitetura.md
 │   ├── mexicano/                # solicitação, proposta e relatório da Sabor na Mesa
 │   ├── indiano/                 # solicitação, proposta e relatório da Casa Masala
-│   └── restaurantes/            # solicitação, proposta e relatório do Garfo Certo (praça virtual)
+│   └── restaurantes/            # solicitação, proposta e relatório da praça virtual da FoodVille
 ├── pipeline/                    # uma etapa por módulo
 │   ├── etapa1_carregamento.py
 │   ├── etapa2_nulos_vazios.py
@@ -107,7 +107,7 @@ mvp-recomendacao/
 │   ├── recomendacao.py          # lojas, cardápio e sugestões
 │   ├── chat.py                  # validação das mensagens e conversas em memória
 │   ├── praca.py                 # bairros, lojas da praça, clientes de exemplo e recomendações
-│   ├── cupons.py                # cupons do Clube Vantagem (lista ainda vazia)
+│   ├── cupons.py                # cupons do Clube FoodVille (lista ainda vazia)
 │   └── erros.py                 # erros dos serviços, com código e texto
 ├── api.py                       # controller: rotas da API em FastAPI
 ├── frontend/                    # site em React e Vite
@@ -216,7 +216,7 @@ O controller não acessa os dados diretamente, e os serviços não conhecem HTTP
 | `GET /api/praca/clientes-exemplo` | clientes para testar: fiel, explorador, clientes das duas lojas e visitante |
 | `GET /api/praca/clientes/{id_cliente}` | resumo do cliente e restaurantes do histórico, com os pedidos distintos em cada um |
 | `POST /api/praca/recomendacoes` | recebe `{"id_cliente": ..., "bairro": ...}`, valida (RN-P07) e devolve os grupos ordenados, cada restaurante com nota média, nota ponderada, pontos e motivo, além do cálculo e das limitações |
-| `GET /api/cupons` | cupons do Clube Vantagem; por enquanto devolve a lista vazia (`{"ok": true, "cupons": []}`) |
+| `GET /api/cupons` | cupons do Clube FoodVille; por enquanto devolve a lista vazia (`{"ok": true, "cupons": []}`) |
 
 Todo erro volta no mesmo formato, com o campo, o código e um texto explicativo:
 
@@ -313,9 +313,9 @@ Os testes usam pytest (`python -m pytest`). Os das regras de negócio usam regra
 | `test_base_ficticia.py` | datas com o mesmo dia da semana; culinária pela categoria e pela rede; pedidos ligados a clientes e restaurantes existentes; bairros e datas fictícios; nomes únicos e diferentes dos reais; lojas parceiras e notas | base fictícia |
 | `test_agente.py` | ferramentas do orquestrador; dados de cada analista completos (todos os produtos, todas as regras com “N de cada 100 pedidos”, documento da loja); etapas com nome, objetivo e instrução; só a etapa atual no prompt; marcadores preenchidos; datas de referência; a etapa só avança | RN-10 |
 
-## 7. Praça virtual do Garfo Certo
+## 7. Praça virtual da FoodVille
 
-Atende ao [Garfo Certo](restaurantes/proposta.md): para um cliente e um bairro, a API devolve o painel da praça em três grupos já ordenados.
+Atende à [proposta da praça](restaurantes/proposta.md): para um cliente e um bairro, a API devolve o painel da praça em três grupos já ordenados.
 
 ```
 base da Meituan → preparar_base_ficticia.py → dados/garfo_certo (restaurantes, clientes, pedidos)

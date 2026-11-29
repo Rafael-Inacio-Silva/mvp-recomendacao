@@ -2,8 +2,8 @@ import React, { useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
 import { useTextura } from './textura'
 
-const SERIF = '"DM Serif Text", Georgia, serif'
-const SANS = '"DM Sans Variable", Arial, sans-serif'
+const SERIF = '"Merriweather", Georgia, serif'
+const SANS = '"Montserrat Variable", Arial, sans-serif'
 
 const OURO = {
   aro: '#e9b53c',

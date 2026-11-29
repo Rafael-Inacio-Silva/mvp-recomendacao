@@ -7,8 +7,8 @@ import { TEMAS } from './temas'
 import { useTextura } from './textura'
 import { FORMAS } from './totemFormas'
 
-const SERIF = '"DM Serif Text", Georgia, serif'
-const SANS = '"DM Sans Variable", Arial, sans-serif'
+const SERIF = '"Merriweather", Georgia, serif'
+const SANS = '"Montserrat Variable", Arial, sans-serif'
 
 const ESPESSURA = 0.16
 const LARGURA_DO_CANVAS = 640
@@ -70,7 +70,7 @@ function useTelaDeDescanso(id, tela) {
       const fim = tamanho + 22 + (linhas.length - 1) * tamanho * 1.02
       ctx.fillStyle = tema.realce
       ctx.fillRect(44, fim + 20, 190, 6)
-      ctx.font = '36px ' + SERIF
+      ctx.font = '600 36px ' + SERIF
       ctx.fillText(tema.chamada, 44, fim + 68)
       ctx.shadowBlur = 0
 

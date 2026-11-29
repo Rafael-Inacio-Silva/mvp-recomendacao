@@ -1,4 +1,4 @@
-# Base fictícia de pedidos — Garfo Certo (São Paulo)
+# Base fictícia de pedidos — FoodVille (São Paulo)
 
 **Esta base é fictícia.** Ela serve para demonstrar técnicas de recomendação de restaurantes a partir do histórico de pedidos, e não representa restaurantes, clientes ou pedidos reais de São Paulo.
 

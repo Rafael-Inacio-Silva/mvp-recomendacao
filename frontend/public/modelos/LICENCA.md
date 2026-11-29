@@ -85,7 +85,7 @@ Imagens próprias do projeto, no formato webp, em `frontend/public/texturas/`. O
 
 Os arquivos `-relevo.webp` são mapas normais calculados a partir das cores.
 
-## Restaurante indiano, shopping e Clube Vantagem
+## Restaurante indiano, shopping e Clube FoodVille
 
 Imagens próprias do projeto, no formato webp, em `frontend/public/texturas/`. As construções são montadas no código (`Indiano.jsx`, `Shopping.jsx` e `Clube.jsx`), com as peças comuns em `pecas.jsx`. Marcas, nomes e emblema são fictícios.
 
@@ -105,3 +105,7 @@ Os arquivos `-relevo.webp` são mapas normais calculados a partir das cores.
 
 Imagens próprias do projeto, em `frontend/public/texturas/totens/`: `<loja>-moldura.webp` (corpo do totem, extrudado a partir do contorno em `totemFormas.js`) e `<loja>.webp` (publicidade da tela). Os textos são escritos no código.
 
+
+## Marca
+
+O logo, o símbolo (`frontend/public/marca/`), o favicon, o ícone de atalho e o emblema do Clube FoodVille vêm da identidade própria do projeto. As fontes Merriweather e Montserrat (licença OFL) são instaladas pelo npm.

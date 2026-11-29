@@ -33,8 +33,8 @@ export const FACHADAS = [
   },
   {
     id: 'clube',
-    nome: 'Clube Vantagem',
-    subtitulo: 'Garfo Certo',
+    nome: 'Clube FoodVille',
+    subtitulo: 'Cupons',
     eixo: [-1, 0],
     giro: Math.PI / 2,
     cores: { detalhe: '#193c29', faixa: '#f4f1de' },

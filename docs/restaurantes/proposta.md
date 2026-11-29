@@ -1,13 +1,13 @@
 # Proposta — MVP de recomendação personalizada de restaurantes
 
-**Cliente:** Garfo Certo
-**Fornecedor:** PratoTech
+**Cliente:** FoodVille (área de produto)
+**Fornecedor:** Equipe de tecnologia da FoodVille
 **Referência:** [solicitação](solicitacao-cliente.md)
 **Resultado:** [relatório do MVP](relatorio.md)
 
 ## 1. Propósito
 
-Este documento apresenta a proposta da PratoTech para a recomendação personalizada de restaurantes da praça virtual do Garfo Certo. A partir do histórico de pedidos, o sistema monta para cada cliente um painel com três grupos: **Peça de novo**, **Você pode gostar** e **Populares na sua região**, cada um já ordenado e com a explicação de cada restaurante.
+Este documento apresenta a proposta da equipe de tecnologia para a recomendação personalizada de restaurantes da praça virtual da FoodVille. A partir do histórico de pedidos, o sistema monta para cada cliente um painel com três grupos: **Peça de novo**, **Você pode gostar** e **Populares na sua região**, cada um já ordenado e com a explicação de cada restaurante.
 
 O objetivo de negócio é facilitar a escolha de quem já tem restaurantes preferidos e, ao mesmo tempo, levar o cliente a descobrir restaurantes novos.
 
@@ -30,7 +30,7 @@ O objetivo de negócio é facilitar a escolha de quem já tem restaurantes prefe
 
 ## 3. Descrição do sistema
 
-O Garfo Certo enviou 4 semanas de pedidos de São Paulo:
+A FoodVille enviou 4 semanas de pedidos de São Paulo:
 
 | Indicador | Valor |
 |---|---|
@@ -110,7 +110,7 @@ A recomendação é montada com as 3 primeiras semanas, e a última semana serve
 
 Uma semana e meia (8 dias úteis):
 
-| Etapa | Dias | Resultado para o Garfo Certo |
+| Etapa | Dias | Resultado para a FoodVille |
 |---|---|---|
 | Análise dos dados | 1 | histórico conferido e regras de contagem definidas |
 | Grupos e pontuação | 2 | três grupos com pontos e motivos |

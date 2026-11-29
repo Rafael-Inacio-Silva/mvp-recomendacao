@@ -1,15 +1,16 @@
 :root {
-  --papel: #fbf7ef;
+  --papel: #f9f4e7;
   --cartao: #fffcf6;
-  --verde: #193b29;
+  --verde: #0b3d2a;
   --tinta: #29362c;
   --muted: #61695e;
-  --barro: #ac4021;
+  --barro: #c55a3a;
   --linha: #dfd6c7;
   --lima: #afbb42;
-  --serif: 'DM Serif Text', Georgia, 'Times New Roman', serif;
+  --dourado: #d4a443;
+  --serif: 'Merriweather', Georgia, 'Times New Roman', serif;
   font:
-    16px/1.5 'DM Sans Variable',
+    16px/1.5 'Montserrat Variable',
     'Helvetica Neue',
     Arial,
     sans-serif;
@@ -65,7 +66,7 @@ h3,
   font-weight: 400;
   color: var(--verde);
   margin: 0;
-  letter-spacing: -0.045em;
+  letter-spacing: -0.015em;
   line-height: 1.06;
 }
 h1 {
@@ -760,4 +761,17 @@ dialog .botao {
 .previa p {
   font-size: 0.94rem;
   margin-bottom: 0;
+}
+
+/* Logo FoodVille: a altura vem de cada lugar, e a largura acompanha a proporção */
+.logo {
+  display: block;
+  height: 40px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+.cabEntrada .logo {
+  height: 64px;
+  margin: 0 auto;
 }

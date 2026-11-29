@@ -1,6 +1,6 @@
 import React from 'react'
 import { casas, foto, rota } from './casas'
-import { Aviso, Icone, Marca } from './ui'
+import { Aviso, Icone, LogoFoodVille } from './ui'
 
 function CartaoCasa({ loja }) {
   const casa = casas[loja.loja]
@@ -32,8 +32,7 @@ export default function Entrada({ lojas, estado, repetir }) {
     <main className="entrada largura">
       <header className="cabEntrada">
         <div className="palavra">
-          <Marca plataforma />
-          PratoTech
+          <LogoFoodVille />
         </div>
         <div className="filete" aria-hidden="true">
           <i />
@@ -56,7 +55,7 @@ export default function Entrada({ lojas, estado, repetir }) {
         <span className="filete pequeno" aria-hidden="true">
           ◆
         </span>{' '}
-        Demonstração PratoTech · São Paulo
+        Demonstração FoodVille · São Paulo
       </footer>
     </main>
   )

@@ -1,15 +1,15 @@
 # Solicitação do cliente (cenário fictício)
 
-**De:** Lucas Andrade — Gerente de Produto, Garfo Certo
-**Para:** Equipe da PratoTech
+**De:** Lucas Andrade — Gerente de Produto, FoodVille
+**Para:** Equipe de tecnologia da FoodVille
 **Assunto:** Proposta para MVP de recomendação personalizada na praça virtual
 **Anexos:** pedidos.csv.gz, clientes.csv e restaurantes.csv
 
-Olá, pessoal da PratoTech, tudo bem?
+Olá, pessoal de tecnologia, tudo bem?
 
-Sou o Lucas, gerente de produto do Garfo Certo, um aplicativo de delivery fictício de São Paulo. Vimos o trabalho de vocês com as sugestões de itens da Sabor na Mesa e da Casa Masala e queremos levar a recomendação um passo antes: ajudar cada cliente a escolher **onde** pedir.
+Sou o Lucas, gerente de produto da FoodVille, uma plataforma de delivery fictícia de São Paulo. Vimos o trabalho de vocês com as sugestões de itens da Sabor na Mesa e da Casa Masala e queremos levar a recomendação um passo antes: ajudar cada cliente a escolher **onde** pedir.
 
-Estamos criando a **praça virtual do Garfo Certo**. Em vez de uma lista, o cliente entra numa praça com o seu avatar, passeia pelas fachadas e recebe, num painel, os restaurantes recomendados para ele. A Sabor na Mesa e a Casa Masala, que já trabalham com vocês, terão fachadas na praça, e o cliente poderá entrar nelas para ver o cardápio e pedir.
+Estamos criando a **praça virtual da FoodVille**. Em vez de uma lista, o cliente entra numa praça com o seu avatar, passeia pelas fachadas e recebe, num painel, os restaurantes recomendados para ele. A Sabor na Mesa e a Casa Masala, que já trabalham com vocês, terão fachadas na praça, e o cliente poderá entrar nelas para ver o cardápio e pedir.
 
 Hoje, o aplicativo mostra a mesma lista para todo mundo. Sabemos que muita gente pede sempre nos mesmos lugares, mas também queremos que o cliente descubra restaurantes novos. Por isso, pensamos no painel em três partes:
 
@@ -37,6 +37,6 @@ Vocês podem nos enviar uma proposta com a solução sugerida, o prazo estimado 
 Obrigado, fico no aguardo!
 
 Lucas Andrade
-Gerente de Produto | Garfo Certo
+Gerente de Produto | FoodVille
 São Paulo – SP
-lucas.andrade@garfocerto.example
+lucas.andrade@foodville.example

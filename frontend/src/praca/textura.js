@@ -7,8 +7,8 @@ function useFontes() {
   useEffect(() => {
     let ativo = true
     Promise.all([
-      document.fonts.load('64px "DM Serif Text"'),
-      document.fonts.load('600 64px "DM Sans Variable"'),
+      document.fonts.load('600 64px "Merriweather"'),
+      document.fonts.load('600 64px "Montserrat Variable"'),
     ]).finally(() => ativo && setProntas(true))
     return () => {
       ativo = false

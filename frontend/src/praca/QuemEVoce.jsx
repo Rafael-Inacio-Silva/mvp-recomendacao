@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { consultar } from '../api'
-import { Aviso, Marca } from '../ui'
+import { Aviso, LogoFoodVille } from '../ui'
 import { nomeDe } from './avatares'
 import Retrato from './Retrato'
 
@@ -50,8 +50,7 @@ export default function QuemEVoce({ pessoas, estado, repetir, ultimo, escolher }
     <div className="quemEVoce">
       <div>
         <span className="palavra">
-          <Marca plataforma />
-          Garfo Certo
+          <LogoFoodVille />
         </span>
         <h1>Quem é você?</h1>
         <p>Escolha uma pessoa para entrar na praça. Cada uma tem o próprio histórico e pedido.</p>

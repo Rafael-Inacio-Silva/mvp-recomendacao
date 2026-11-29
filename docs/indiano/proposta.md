@@ -1,13 +1,13 @@
 # Proposta — MVP de recomendação de itens
 
 **Cliente:** Casa Masala Cozinha Indiana
-**Fornecedor:** PratoTech
+**Fornecedor:** FoodVille
 **Referência:** [solicitação de 23/11/2026](solicitacao-cliente.md)
 **Resultado:** [relatório do MVP](relatorio.md)
 
 ## 1. Propósito
 
-Este documento apresenta a proposta da PratoTech para o MVP de recomendação de itens do delivery da Casa Masala. O sistema sugere arroz, pães, entradas, molhos ou bebidas enquanto o cliente monta o carrinho, com base nos itens que costumam ser pedidos juntos.
+Este documento apresenta a proposta da FoodVille para o MVP de recomendação de itens do delivery da Casa Masala. O sistema sugere arroz, pães, entradas, molhos ou bebidas enquanto o cliente monta o carrinho, com base nos itens que costumam ser pedidos juntos.
 
 O objetivo de negócio é reduzir os pedidos fechados sem o arroz ou o pão que acompanham o prato e aumentar o número de itens por pedido. A solução reaproveita o MVP desenvolvido para a Sabor na Mesa.
 
@@ -19,7 +19,7 @@ O objetivo de negócio é reduzir os pedidos fechados sem o arroz ou o pão que 
 - permite montar um carrinho de demonstração;
 - sugere até 3 itens relacionados ao carrinho, ordenados pela força da associação;
 - explica cada sugestão em uma frase curta;
-- oferece um assistente de conversa que tira dúvidas sobre o cardápio, as combinações de itens e a loja (diferencial proposto pela PratoTech).
+- oferece um assistente de conversa que tira dúvidas sobre o cardápio, as combinações de itens e a loja (diferencial proposto pela FoodVille).
 
 **O sistema não faz:**
 
@@ -44,7 +44,7 @@ A partir desse histórico, o sistema identifica regras do tipo “quem pede A ta
 
 Os dados usados, a forma como o sistema chega às sugestões e os resultados da avaliação são apresentados ao restaurante num relatório, entregue junto com o MVP. O site mostra ao cliente só as sugestões e a frase de cada uma.
 
-**Diferencial proposto pela PratoTech: assistente de conversa.** No site, o cliente pode conversar com uma assistente virtual da loja, que responde dúvidas como “o que tem no korma?”, “o que mais sai junto com o biryani?” ou “que horas vocês abrem?”. As respostas vêm só do cardápio, das combinações calculadas e dos dados da empresa enviados pelo restaurante, e a conversa é guardada até o cliente reiniciar o chat.
+**Diferencial proposto pela FoodVille: assistente de conversa.** No site, o cliente pode conversar com uma assistente virtual da loja, que responde dúvidas como “o que tem no korma?”, “o que mais sai junto com o biryani?” ou “que horas vocês abrem?”. As respostas vêm só do cardápio, das combinações calculadas e dos dados da empresa enviados pelo restaurante, e a conversa é guardada até o cliente reiniciar o chat.
 
 ## 4. Requisitos funcionais
 

@@ -3,8 +3,8 @@ import { useFrame } from '@react-three/fiber'
 import { ExtrudeGeometry, Shape } from 'three'
 import { useTextura } from './textura'
 
-const SERIF = '"DM Serif Text", Georgia, serif'
-const SANS = '"DM Sans Variable", Arial, sans-serif'
+const SERIF = '"Merriweather", Georgia, serif'
+const SANS = '"Montserrat Variable", Arial, sans-serif'
 const LARGURA = 2.6
 const ALTURA = LARGURA / 2
 // Mais fino que as moedas das lojas, que têm 0,16 m
@@ -26,32 +26,36 @@ function criarCorpo() {
   return geometria
 }
 
+// Nome do clube escrito na área lisa do bilhete, antes do picote do canhoto
+export function useFaceDoCupom(imagem, selo = '') {
+  return useTextura(
+    768,
+    384,
+    (ctx, l, a) => {
+      ctx.drawImage(imagem.image, 0, 0, l, a)
+      ctx.textAlign = 'center'
+      ctx.fillStyle = '#0b3d2a'
+      ctx.font = '600 62px ' + SERIF
+      ctx.fillText('Clube FoodVille', l * 0.39, a * 0.49, l * 0.62)
+      ctx.font = '700 36px ' + SANS
+      ctx.fillText('CUPONS', l * 0.39, a * 0.66, l * 0.6)
+      if (selo) {
+        ctx.fillStyle = '#9c2f1c'
+        ctx.font = '700 32px ' + SANS
+        ctx.fillText(selo, l * 0.39, a * 0.81, l * 0.6)
+      }
+    },
+    selo,
+  )
+}
+
 // Bilhete dourado com o nome do clube, girando sobre a loja no lugar da moeda
 export default function CupomGirando({ imagem, destaque, selo, posicao, fase }) {
   const grupo = useRef(null)
   const parado = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, [])
   const corpo = useMemo(criarCorpo, [])
   useEffect(() => () => corpo.dispose(), [corpo])
-  const face = useTextura(
-    768,
-    384,
-    (ctx, l, a) => {
-      ctx.drawImage(imagem.image, 0, 0, l, a)
-      // O texto fica na área lisa, antes do picote do canhoto
-      ctx.textAlign = 'center'
-      ctx.fillStyle = '#123a26'
-      ctx.font = '70px ' + SERIF
-      ctx.fillText('Clube Vantagem', l * 0.39, a * 0.46, l * 0.62)
-      ctx.font = '700 38px ' + SANS
-      ctx.fillText('GARFO CERTO', l * 0.39, a * 0.62, l * 0.6)
-      if (destaque) {
-        ctx.fillStyle = '#9c2f1c'
-        ctx.font = '700 32px ' + SANS
-        ctx.fillText(selo, l * 0.39, a * 0.78, l * 0.6)
-      }
-    },
-    [destaque, selo].join('|'),
-  )
+  const face = useFaceDoCupom(imagem, destaque ? selo : '')
 
   useFrame(({ clock }) => {
     if (parado) return

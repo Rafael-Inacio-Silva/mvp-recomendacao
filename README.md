@@ -1,4 +1,4 @@
-# MVP de recomendação de itens — PratoTech
+# MVP de recomendação de itens — FoodVille
 
 **Recomendação "compre junto" para delivery**: regras de associação calculadas a partir dos pedidos sugerem o complemento do carrinho com uma frase explicando o porquê, e uma **assistente de conversa em agentes** (orquestrador e analistas com LLM) responde sobre o cardápio, as combinações e a loja, sempre com os dados do restaurante.
 
@@ -12,7 +12,7 @@
 |---|---|---|
 | ![Página inicial com as duas lojas](docs/imagens/entrada.jpg) | ![Página do pedido com as 3 sugestões e as frases](docs/imagens/pedido.jpg) | ![Chat com a Maya, da Casa Masala, respondendo sobre o arroz pilau e o que sai junto com o naan](docs/imagens/chat.jpg) |
 
-Projeto preparado para a entrevista a partir de um cenário fictício. Restaurantes de São Paulo pedem à PratoTech um MVP que recomende itens com base no carrinho do delivery, usando regras de associação calculadas a partir dos pedidos. Como diferencial, a PratoTech propõe um assistente de conversa, que tira dúvidas do cliente sobre o cardápio, as combinações de itens e a loja. Um terceiro cliente, o aplicativo de delivery Garfo Certo, pede a recomendação personalizada de restaurantes para a sua praça virtual, a partir do histórico de pedidos: Peça de novo, Você pode gostar (filtragem colaborativa item-item) e Populares na sua região, com nota ponderada no estilo IMDb ([Praça virtual](#praça-virtual-recomendação-de-restaurantes)).
+Projeto preparado para a entrevista a partir de um cenário fictício. Restaurantes de São Paulo pedem à FoodVille, plataforma fictícia de delivery, um MVP que recomende itens com base no carrinho do delivery, usando regras de associação calculadas a partir dos pedidos. Como diferencial, a FoodVille propõe um assistente de conversa, que tira dúvidas do cliente sobre o cardápio, as combinações de itens e a loja. A área de produto da própria FoodVille também pede a recomendação personalizada de restaurantes para a sua praça virtual, a partir do histórico de pedidos: Peça de novo, Você pode gostar (filtragem colaborativa item-item) e Populares na sua região, com nota ponderada no estilo IMDb ([Praça virtual](#praça-virtual-recomendação-de-restaurantes)).
 
 - [Arquitetura](docs/arquitetura.md): componentes, tecnologias, organização do código, API e assistente, comuns às duas lojas.
 
@@ -40,7 +40,7 @@ Os restaurantes e os e-mails são fictícios, mas os pedidos são reais, vindos 
 |---|---|---|
 | Sabor na Mesa | `chipotle.tsv`, pedidos da rede Chipotle, conjunto público usado em cursos de análise de dados | colunas de quantidade, opções escolhidas e preço removidas |
 | Casa Masala | `restaurant-1-orders.csv`, do conjunto [Takeaway Food Orders](https://www.kaggle.com/datasets/henslersoftware/19560-indian-takeaway-orders) (Kaggle), pedidos de um restaurante indiano de Londres | licença “Data files © Original Authors”; os direitos sobre os dados são dos autores originais, e o uso aqui é só para estudo |
-| Garfo Certo (praça virtual) | [Takeout Recommendation Dataset](https://zenodo.org/records/8025855) (Zenodo, licença CC BY 4.0), pedidos do app Meituan Takeout em Pequim, março de 2021 | **base fictícia**: o comportamento dos pedidos é o da base original, e nomes, bairros, culinárias e datas são fictícios, porque na original os nomes vêm codificados ([detalhes](dados/garfo_certo/README.md)) |
+| FoodVille (praça virtual) | [Takeout Recommendation Dataset](https://zenodo.org/records/8025855) (Zenodo, licença CC BY 4.0), pedidos do app Meituan Takeout em Pequim, março de 2021 | **base fictícia**: o comportamento dos pedidos é o da base original, e nomes, bairros, culinárias e datas são fictícios, porque na original os nomes vêm codificados ([detalhes](dados/garfo_certo/README.md)) |
 
 ### Arquivos de dados no repositório
 
@@ -240,7 +240,7 @@ O backend expõe as rotas que o site chama, em FastAPI, organizado em camadas: o
 | `GET /api/praca/clientes-exemplo` | clientes para testar a praça (fiel, explorador, clientes das lojas e visitante) |
 | `GET /api/praca/clientes/{id_cliente}` | resumo e histórico do cliente |
 | `POST /api/praca/recomendacoes` | valida a consulta e devolve os três grupos ordenados, com os pontos e o motivo de cada restaurante |
-| `GET /api/cupons` | cupons do Clube Vantagem; por enquanto, a lista vem vazia |
+| `GET /api/cupons` | cupons do Clube FoodVille; por enquanto, a lista vem vazia |
 
 Exemplo de sugestões:
 
@@ -329,11 +329,11 @@ python avaliar_assistente.py --loja indiano --sem-juiz
 
 ## Praça virtual: recomendação de restaurantes
 
-O Garfo Certo, um aplicativo de delivery fictício de São Paulo, pediu à PratoTech a recomendação personalizada de restaurantes da sua **praça virtual**: o cliente passeia com um avatar e recebe um painel com até 10 restaurantes, em três grupos. A praça (mapa e avatar) é a próxima etapa; esta entrega é a API que alimenta o painel.
+A área de produto da FoodVille, plataforma fictícia de delivery de São Paulo, pediu à equipe de tecnologia a recomendação personalizada de restaurantes da sua **praça virtual**: o cliente passeia com um avatar e recebe um painel com até 10 restaurantes, em três grupos. A praça (mapa e avatar) é a próxima etapa; esta entrega é a API que alimenta o painel.
 
 | Cliente | Solicitação | Proposta | Relatório | Pedidos | Clientes | Restaurantes |
 |---|---|---|---|---|---|---|
-| Garfo Certo | [e-mail](docs/restaurantes/solicitacao-cliente.md) | [proposta](docs/restaurantes/proposta.md) | [relatório](docs/restaurantes/relatorio.md) | 1.299.045 | 200.000 | 3.325 em 11 bairros |
+| FoodVille | [e-mail](docs/restaurantes/solicitacao-cliente.md) | [proposta](docs/restaurantes/proposta.md) | [relatório](docs/restaurantes/relatorio.md) | 1.299.045 | 200.000 | 3.325 em 11 bairros |
 
 **Base fictícia** (`preparar_base_ficticia.py`, `pipeline/base_ficticia.py` e `pipeline/nomes_ficticios.py`). O comportamento vem de uma base pública de pedidos da Meituan (Pequim, 2021): quem pediu, onde, quando e quantas vezes. Como lá os nomes vêm codificados, os rótulos foram criados para a demonstração: as 11 áreas viraram bairros de São Paulo, as categorias viraram culinárias na proporção real de São Paulo, os nomes dos restaurantes foram gerados por LLM e as datas foram para 26/10 a 22/11/2026, com os mesmos dias da semana. O que é real e o que é fictício está em [dados/garfo_certo/README.md](dados/garfo_certo/README.md).
 
@@ -409,7 +409,7 @@ npm ci
 npm run dev
 ```
 
-Abra [o site local](http://127.0.0.1:5173/): a página inicial é a **praça virtual do Garfo Certo**, em 3D. As lojas também podem ser abertas direto por [`#/lojas`](http://127.0.0.1:5173/#/lojas).
+Abra [o site local](http://127.0.0.1:5173/): a página inicial é a **praça virtual da FoodVille**, em 3D. As lojas também podem ser abertas direto por [`#/lojas`](http://127.0.0.1:5173/#/lojas).
 
 #### Praça virtual
 
@@ -430,7 +430,7 @@ Ao lado de cada entrada há um **totem**. Ao usá-lo, a câmera se aproxima e a 
 | Sabor na Mesa | cardápio com fotos, a faixa de sugestões ("Combina com seu pedido" quando vem de uma regra de associação; "Mais pedidos da casa" quando não há regra), o pedido e o chat da loja mexicana |
 | Casa Masala | o mesmo para a loja indiana |
 | Shopping | as recomendações (`POST /api/praca/recomendacoes`), com os grupos, as notas, os pontos, o motivo de cada restaurante e a seção de gosto parecido; nas indicações das duas lojas, um botão leva ao totem delas |
-| Clube Vantagem (Garfo Certo) | a lista de cupons (`GET /api/cupons`), com uma mensagem enquanto não houver nenhum |
+| Clube FoodVille | a lista de cupons (`GET /api/cupons`), com uma mensagem enquanto não houver nenhum |
 
 O pedido e a conversa são os mesmos nos totens e nas páginas das lojas, que continuam em "Ver lojas em lista". Cada totem tem moldura e publicidade próprias em `frontend/public/texturas/totens/`; o contorno que dá volume à moldura e a posição da tela estão em `totemFormas.js`, e os títulos são escritos no código. O do shopping é o maior.
 
@@ -462,7 +462,7 @@ O site é feito em React com Vite, com um componente por arquivo em `frontend/sr
 | `QuemEVoce.jsx`, `Retrato.jsx`, `avatares.js`, `../perfil.js` | escolha da pessoa, fotos e perfil ativo |
 | `placas.js`, `useRecomendacoes.js`, `formato.js` | dados das moedas, consulta de recomendações e formato dos números |
 
-Os letreiros aceitam arte própria em `frontend/public/praca/placas/` (PNG de 1600 × 400): `sabor-na-mesa.png`, `casa-masala.png`, `shopping.png` e `clube-vantagem.png`. Sem o arquivo, a loja mostra o letreiro desenhado no código.
+Os letreiros aceitam arte própria em `frontend/public/praca/placas/` (PNG de 1600 × 400): `sabor-na-mesa.png`, `casa-masala.png`, `shopping.png` e `clube-foodville.png`. Sem o arquivo, a loja mostra o letreiro desenhado no código.
 
 A praça é carregada à parte, então as páginas das lojas não baixam o Three.js. As árvores são do [Quaternius](https://quaternius.com), sob licença CC0; a fonte, os móveis, os postes e as texturas são próprios do projeto ([créditos](frontend/public/modelos/LICENCA.md)); o restante da cena é montado no código. As árvores repetidas são desenhadas em grupo (*instancing*).
 

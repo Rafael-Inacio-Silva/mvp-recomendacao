@@ -1,11 +1,11 @@
 # Solicitação do cliente (cenário fictício)
 
 **De:** Mariana Costa — Sócia e Gerente de Operações, Sabor na Mesa Cozinha Mexicana
-**Para:** Equipe da PratoTech
+**Para:** Equipe da FoodVille
 **Assunto:** Proposta para MVP de recomendação de itens no delivery
 **Anexos:** pedidos.csv, loja.md e produtos.csv
 
-Olá, pessoal da PratoTech, tudo bem?
+Olá, pessoal da FoodVille, tudo bem?
 
 Sou a Mariana, sócia da Sabor na Mesa, um restaurante fictício de culinária mexicana aqui em São Paulo. Trabalhamos com salão e delivery pelo nosso próprio site, e o cardápio tem burritos, bowls, tacos, saladas, nachos e bebidas.
 

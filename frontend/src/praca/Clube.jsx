@@ -12,7 +12,7 @@ import {
 import { FACHADA } from './layout'
 import Letreiro from './Letreiro'
 import { Arandela } from './MexicanoEnfeites'
-import CupomGirando from './CupomGirando'
+import CupomGirando, { useFaceDoCupom } from './CupomGirando'
 import {
   Arbusto,
   Caixa,
@@ -143,43 +143,19 @@ function Vitrine({ x, geometrias, reflexo, cupom, parado }) {
   )
 }
 
-// Emblema da marca fictícia: um garfo entre dois ramos
+// Símbolo da marca sobre fundo creme, com aro dourado
 function Emblema({ posicao }) {
+  const simbolo = useImagem('/marca/simbolo.webp')
   const textura = useTextura(
     256,
     256,
-    (ctx) => {
-      ctx.fillStyle = '#163d27'
-      ctx.fillRect(0, 0, 256, 256)
-      ctx.strokeStyle = ctx.fillStyle = '#e9c46a'
-      ctx.lineCap = 'round'
-      ctx.lineWidth = 11
-      ctx.beginPath()
-      for (const x of [108, 128, 148]) {
-        ctx.moveTo(x, 55)
-        ctx.lineTo(x, 100)
-      }
-      ctx.moveTo(108, 100)
-      ctx.quadraticCurveTo(128, 132, 148, 100)
-      ctx.moveTo(128, 118)
-      ctx.lineTo(128, 198)
-      ctx.stroke()
-      for (const lado of [-1, 1]) {
-        for (let i = 0; i < 5; i++) {
-          const angulo = 0.35 + i * 0.42
-          ctx.beginPath()
-          ctx.ellipse(
-            128 + lado * Math.sin(angulo) * 84,
-            128 + Math.cos(angulo) * 76,
-            19,
-            8,
-            lado * (0.5 - angulo),
-            0,
-            Math.PI * 2,
-          )
-          ctx.fill()
-        }
-      }
+    (ctx, l) => {
+      ctx.fillStyle = '#f9f4e7'
+      ctx.fillRect(0, 0, l, l)
+      const { width, height } = simbolo.image
+      const largura = 196
+      const altura = (largura * height) / width
+      ctx.drawImage(simbolo.image, (l - largura) / 2, (l - altura) / 2 + 4, largura, altura)
     },
     'emblema',
   )
@@ -293,7 +269,8 @@ export default function Clube({ fachada, placa }) {
   useDescarte(geometrias)
   const lambris = useTexturaRepetida('clube/parede', 1)
   const porta = useTexturaRepetida('clube/porta', 1)
-  const cupom = useImagem('/texturas/clube/cupom.webp')
+  const bilhete = useImagem('/texturas/clube/cupom.webp')
+  const cupom = useFaceDoCupom(bilhete)
   const reflexo = useReflexoDoCeu()
   const parado = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, [])
   const parede = <meshStandardMaterial {...lambris} color="#ffffff" roughness={0.6} />
@@ -354,7 +331,7 @@ export default function Clube({ fachada, placa }) {
 
       <Letreiro fachada={fachada} posicao={[0, 4.55, FRENTE + 0.08]} />
       <CupomGirando
-        imagem={cupom}
+        imagem={bilhete}
         destaque={placa.destaque}
         selo={placa.selo}
         posicao={[0, 8.75, FRENTE + 0.25]}

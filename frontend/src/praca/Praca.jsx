@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { gravarSessao, lerSessao } from '../api'
 import { useConsulta } from '../useConsulta'
-import { Aviso, Marca } from '../ui'
+import { Aviso, LogoFoodVille } from '../ui'
 import { emFrenteAoTotem, FACHADAS, INICIO } from './layout'
 import { montarPlacas } from './placas'
 import { useRecomendacoes } from './useRecomendacoes'
@@ -23,8 +23,7 @@ function Topo({ pessoa, bairros, bairro, escolherBairro, trocarDePessoa }) {
   return (
     <header className="topoPraca">
       <span className="palavra">
-        <Marca plataforma />
-        Garfo Certo
+        <LogoFoodVille />
       </span>
       {pessoa && (
         <span className="quem">

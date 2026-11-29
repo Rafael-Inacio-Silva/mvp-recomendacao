@@ -1,4 +1,4 @@
-# Relatório — Garfo Certo
+# Relatório — FoodVille
 
 Olá, Lucas! Este relatório mostra os dados que usamos, como o painel da praça é montado e o que a avaliação mostrou. As regras estão na [proposta](proposta.md), e os detalhes técnicos, na [arquitetura](../arquitetura.md).
 

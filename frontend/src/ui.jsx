@@ -47,6 +47,10 @@ export function Marca({ plataforma = false }) {
   )
 }
 
+export function LogoFoodVille() {
+  return <img className="logo" src="/marca/logo.webp" alt="FoodVille" width="925" height="200" />
+}
+
 export function Aviso({ texto, repetir }) {
   return (
     <div className="aviso" role="alert">

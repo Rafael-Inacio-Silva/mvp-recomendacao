@@ -1,11 +1,11 @@
 # Solicitação do cliente (cenário fictício)
 
 **De:** Rodrigo Almeida — Sócio-Proprietário, Casa Masala Cozinha Indiana
-**Para:** Equipe da PratoTech
+**Para:** Equipe da FoodVille
 **Assunto:** MVP de recomendação de itens para o nosso delivery
 **Anexos:** pedidos.csv, loja.md e produtos.csv
 
-Olá, pessoal da PratoTech!
+Olá, pessoal da FoodVille!
 
 Sou o Rodrigo, sócio da Casa Masala, um restaurante fictício de culinária indiana aqui em São Paulo. Soube pela Mariana, da Sabor na Mesa, do MVP de recomendação que vocês estão desenvolvendo para o delivery dela e gostaria de algo parecido para nós.
 

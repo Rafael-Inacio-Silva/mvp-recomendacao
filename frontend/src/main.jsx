@@ -1,7 +1,7 @@
 import React, { Suspense, lazy, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@fontsource/dm-serif-text'
-import '@fontsource-variable/dm-sans'
+import '@fontsource/merriweather/600.css'
+import '@fontsource-variable/montserrat'
 import './style.css'
 import { casas } from './casas'
 import { useConsulta } from './useConsulta'
@@ -14,8 +14,7 @@ const Praca = lazy(() => import('./praca/Praca'))
 const PAGINAS = ['cardapio', 'pedido', 'chat']
 
 function tituloDaAba(loja, pagina, id) {
-  if (!loja)
-    return id === 'lojas' ? 'PratoTech · Escolha sua cozinha' : 'Garfo Certo · Praça virtual'
+  if (!loja) return id === 'lojas' ? 'FoodVille · Escolha sua cozinha' : 'FoodVille · Praça virtual'
   const nomes = { cardapio: 'Cardápio', pedido: 'Meu pedido', chat: loja.atendente }
   return nomes[pagina] + ' · ' + casas[loja.loja].nome
 }

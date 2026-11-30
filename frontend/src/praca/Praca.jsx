@@ -12,6 +12,7 @@ import PainelShopping from './PainelShopping'
 import TotemRestaurante from './TotemRestaurante'
 import { AVATARES, montarElenco, nomeDe } from './avatares'
 import QuemEVoce from './QuemEVoce'
+import { useSomDaFonte } from './useSomDaFonte'
 import Retrato from './Retrato'
 import { escolherPerfil, jaEscolheu, usePerfil } from '../perfil'
 import './praca.css'
@@ -102,6 +103,9 @@ export default function Praca() {
   }, [perto, aberto, saindo, abrir])
 
   // Do Shopping para um restaurante: a tela escurece e a pessoa reaparece no totem dele
+  // Só depois da escolha da pessoa: o clique libera o áudio no navegador
+  useSomDaFonte(posicao, entrou)
+
   const temporizador = useRef(null)
   const irAoTotem = useCallback(
     (loja) => {

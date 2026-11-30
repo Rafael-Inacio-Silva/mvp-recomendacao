@@ -450,6 +450,7 @@ O site é feito em React com Vite, com um componente por arquivo em `frontend/sr
 | `Fonte.jsx`, `fontePerfil.js`, `fonteMedidas.js`, `Agua.jsx`, `aguaShaders.js` | fonte torneada em pedra, com friso e duas taças; água transparente, com arcos, cascatas e ondas animados |
 | `Banco.jsx`, `bancoLateral.js` | bancos com ripas de madeira e laterais de ferro |
 | `Mesa.jsx`, `pernas.js`, `Poste.jsx`, `postePerfil.js` | mesas, banquinhos e postes de ferro |
+| `useSomDaFonte.js` | som da água, mais alto perto da fonte |
 | `Tufos.jsx`, `ferro.js`, `torno.js` | grama e flores em volume; geometria das peças de ferro e das peças torneadas |
 | `Ceu.jsx`, `Moeda.jsx`, `Letreiro.jsx` | céu em panorama, moedas de nota, letreiros das lojas e, em `CupomGirando.jsx`, o cupom do clube |
 | `Mexicano.jsx`, `MexicanoEnfeites.jsx`, `alvenaria.js` | restaurante mexicano com vãos abertos, interior e enfeites |

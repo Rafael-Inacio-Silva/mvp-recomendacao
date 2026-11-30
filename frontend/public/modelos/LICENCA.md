@@ -115,3 +115,7 @@ Imagens próprias do projeto, em `frontend/public/texturas/totens/`: `<loja>-mol
 ## Marca
 
 O logo, o símbolo (`frontend/public/marca/`), o favicon, o ícone de atalho e o emblema do Clube FoodVille vêm da identidade própria do projeto. As fontes Merriweather e Montserrat (licença OFL) são instaladas pelo npm.
+
+## Som
+
+`frontend/public/sons/fonte.mp3`: "Small Fountain", do usuário freesound_community no [Pixabay](https://pixabay.com/sound-effects/), sob a licença de conteúdo do Pixabay. Toca em repetição perto da fonte (`useSomDaFonte.js`), com o volume diminuindo com a distância.

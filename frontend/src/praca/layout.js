@@ -139,3 +139,24 @@ export const CIRCULOS = [
     raio: TOTENS[fachada.id].raio,
   })),
 ]
+
+// Degrau em frente a cada porta: largura e altura; fica entre 1,5 m e 2,4 m à frente da fachada
+const DEGRAU = { altura: 0.12, fundo: [1.5, 2.4] }
+const LARGURA_DO_DEGRAU = { mexicano: 3.3, indiano: 3.2, shopping: 4.4, clube: 3.2 }
+
+// Altura do piso num ponto: 0 na praça e a altura do degrau quando o ponto está sobre ele
+export function alturaDoChao(x, z) {
+  for (const { id, eixo } of FACHADAS) {
+    // Distância à fachada medida para a praça e deslocamento ao longo dela
+    const frente = FACHADA.distancia - (x * eixo[0] + z * eixo[1])
+    const lado = Math.abs(x * eixo[1] - z * eixo[0])
+    if (
+      lado <= LARGURA_DO_DEGRAU[id] / 2 &&
+      frente >= DEGRAU.fundo[0] &&
+      frente <= DEGRAU.fundo[1]
+    ) {
+      return DEGRAU.altura
+    }
+  }
+  return 0
+}

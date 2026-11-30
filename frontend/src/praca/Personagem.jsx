@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef } from 'react'
 import { useFrame, useLoader } from '@react-three/fiber'
 import { AnimationMixer, Box3 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { alturaDoChao } from './layout'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 
 // Personagem CC0 do Quaternius, com o esqueleto e as animações no mesmo arquivo
@@ -59,7 +60,10 @@ export default function Personagem({ posicao, cor, visivel }) {
 
   useFrame((_, delta) => {
     const ponto = posicao.current
-    grupo.current.position.set(ponto.x, 0, ponto.z)
+    // Sobe no degrau das portas aos poucos, sem salto
+    const piso = alturaDoChao(ponto.x, ponto.z)
+    const y = grupo.current.position.y
+    grupo.current.position.set(ponto.x, y + (piso - y) * Math.min(1, delta * 14), ponto.z)
     // O modelo olha para +z; quem anda com giro 0 vai para -z
     grupo.current.rotation.y = (ponto.rumo ?? ponto.giro) + Math.PI
 

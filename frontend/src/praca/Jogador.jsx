@@ -118,29 +118,29 @@ export default function Jogador({
     }
     const soltar = (evento) => teclas.current.delete(evento.code)
     const limpar = () => teclas.current.clear()
-    function moverMouse(evento) {
-      if (document.pointerLockElement === tela) girar(evento.movementX, evento.movementY, 0.0022)
-    }
-    // No toque, arrastar na cena gira a câmera
-    let toque = null
+    // Arrastar na cena gira a câmera, com o mouse (botão esquerdo) ou com o dedo; o cursor fica livre
+    let arraste = null
     function tocar(evento) {
-      if (evento.pointerType !== 'touch' || toque) return
-      toque = { id: evento.pointerId, x: evento.clientX, y: evento.clientY }
+      if (arraste || (evento.pointerType === 'mouse' && evento.button !== 0)) return
+      arraste = { id: evento.pointerId, x: evento.clientX, y: evento.clientY }
+      tela.classList.add('arrastando')
     }
     function arrastar(evento) {
-      if (toque?.id !== evento.pointerId) return
-      girar(evento.clientX - toque.x, evento.clientY - toque.y, 0.005)
-      toque.x = evento.clientX
-      toque.y = evento.clientY
+      if (arraste?.id !== evento.pointerId) return
+      const sensibilidade = evento.pointerType === 'touch' ? 0.005 : 0.004
+      girar(evento.clientX - arraste.x, evento.clientY - arraste.y, sensibilidade)
+      arraste.x = evento.clientX
+      arraste.y = evento.clientY
     }
     function largar(evento) {
-      if (toque?.id === evento.pointerId) toque = null
+      if (arraste?.id !== evento.pointerId) return
+      arraste = null
+      tela.classList.remove('arrastando')
     }
 
     window.addEventListener('keydown', pressionar)
     window.addEventListener('keyup', soltar)
     window.addEventListener('blur', limpar)
-    document.addEventListener('mousemove', moverMouse)
     tela.addEventListener('pointerdown', tocar)
     window.addEventListener('pointermove', arrastar)
     window.addEventListener('pointerup', largar)
@@ -149,7 +149,6 @@ export default function Jogador({
       window.removeEventListener('keydown', pressionar)
       window.removeEventListener('keyup', soltar)
       window.removeEventListener('blur', limpar)
-      document.removeEventListener('mousemove', moverMouse)
       tela.removeEventListener('pointerdown', tocar)
       window.removeEventListener('pointermove', arrastar)
       window.removeEventListener('pointerup', largar)

@@ -51,7 +51,6 @@ export default function Praca() {
   const [saindo, setSaindo] = useState(false)
   // Muda a cada salto, para a câmera assumir a nova direção
   const [teleporte, setTeleporte] = useState(0)
-  const [travado, setTravado] = useState(false)
   const [toque] = useState(() => matchMedia('(pointer: coarse)').matches)
   const posicao = useRef({ ...(salvo.posicao || INICIO) })
   const joystick = useRef({ frente: 0, lado: 0 })
@@ -94,7 +93,6 @@ export default function Praca() {
   }, [salvar])
 
   const abrir = useCallback((loja) => {
-    document.exitPointerLock?.()
     joystick.current = { frente: 0, lado: 0 }
     setAberto(loja)
   }, [])
@@ -134,22 +132,6 @@ export default function Praca() {
     return () => window.removeEventListener('keydown', tecla)
   }, [entrou, interagir])
 
-  useEffect(() => {
-    const mudou = () => setTravado(Boolean(document.pointerLockElement))
-    document.addEventListener('pointerlockchange', mudou)
-    return () => {
-      document.removeEventListener('pointerlockchange', mudou)
-      document.exitPointerLock?.()
-    }
-  }, [])
-
-  function travarMouse() {
-    if (toque || aberto || saindo) return
-    const tela = area.current.querySelector('canvas')
-    // Alguns navegadores recusam a trava; as setas continuam girando a câmera
-    tela?.requestPointerLock?.()?.catch?.(() => {})
-  }
-
   function entrarComo(pessoa) {
     document.activeElement?.blur()
     // Outra pessoa começa do ponto inicial; a mesma continua de onde estava
@@ -159,11 +141,9 @@ export default function Praca() {
     }
     escolherPerfil(pessoa.perfil)
     setEntrou(true)
-    travarMouse()
   }
 
   function trocarDePessoa() {
-    document.exitPointerLock?.()
     joystick.current = { frente: 0, lado: 0 }
     setAberto(null)
     setEntrou(false)
@@ -180,7 +160,7 @@ export default function Praca() {
 
   return (
     <main className="praca">
-      <div className="areaCena" ref={area} onClick={entrou ? travarMouse : undefined}>
+      <div className="areaCena" ref={area}>
         <Cena
           placas={placas}
           cor={AVATARES[cliente?.perfil]?.cor}
@@ -224,9 +204,7 @@ export default function Praca() {
           )}
           {!toque && !aberto && (
             <p className="ajudaPraca">
-              {travado
-                ? 'WASD anda · Shift corre · E interage · Esc solta o mouse'
-                : 'Clique na praça para olhar com o mouse · WASD anda'}
+              Arraste para olhar · WASD anda · Shift corre · E usa o totem
             </p>
           )}
           {toque && <Joystick joystick={joystick} />}

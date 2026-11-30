@@ -1,6 +1,7 @@
 import React, { Suspense } from 'react'
 import { Canvas } from '@react-three/fiber'
 import { FACHADAS } from './layout'
+import CantoDosPombos from './CantoDosPombos'
 import Cenario from './Cenario'
 import Ceu from './Ceu'
 import Fachada from './Fachada'
@@ -42,6 +43,7 @@ export default function Cena({ placas, cor, ...jogador }) {
           <Totem key={fachada.id} fachada={fachada} />
         ))}
       </Suspense>
+      <CantoDosPombos posicao={jogador.posicao} />
       <Suspense fallback={null}>
         <Personagem posicao={jogador.posicao} cor={cor} visivel={jogador.entrou && !jogador.foco} />
       </Suspense>

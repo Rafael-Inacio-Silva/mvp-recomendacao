@@ -450,13 +450,14 @@ O site é feito em React com Vite, com um componente por arquivo em `frontend/sr
 | `Fonte.jsx`, `fontePerfil.js`, `fonteMedidas.js`, `Agua.jsx`, `aguaShaders.js` | fonte torneada em pedra, com friso e duas taças; água transparente, com arcos, cascatas e ondas animados |
 | `Banco.jsx`, `bancoLateral.js` | bancos com ripas de madeira e laterais de ferro |
 | `Mesa.jsx`, `pernas.js`, `Poste.jsx`, `postePerfil.js` | mesas, banquinhos e postes de ferro |
-| `useSomDaFonte.js` | som da água, mais alto perto da fonte |
 | `Tufos.jsx`, `ferro.js`, `torno.js` | grama e flores em volume; geometria das peças de ferro e das peças torneadas |
 | `Ceu.jsx`, `Moeda.jsx`, `Letreiro.jsx` | céu em panorama, moedas de nota, letreiros das lojas e, em `CupomGirando.jsx`, o cupom do clube |
 | `Mexicano.jsx`, `MexicanoEnfeites.jsx`, `alvenaria.js` | restaurante mexicano com vãos abertos, interior e enfeites |
 | `Indiano.jsx`, `Shopping.jsx`, `Clube.jsx`, `pecas.jsx` | demais construções e peças comuns: vidro, portas abertas, sala interna e plantas |
 | `Jogador.jsx`, `Joystick.jsx` | câmera em terceira pessoa, que se aproxima ao encostar numa parede, teclado, mouse e toque |
 | `Personagem.jsx` | personagem animada (parada, andando e correndo), com a camisa na cor do perfil |
+| `CantoDosPombos.jsx`, `Senhora.jsx`, `Pombos.jsx` | senhora sentada no banco jogando migalhas; pombos que bicam, andam balançando a cabeça e se afastam de quem chega perto |
+| `useSons.js` | som ambiente, da fonte e dos pombos, somados, cada um mais alto perto da sua origem |
 | `layout.js`, `colisao.js` | posições dos objetos e colisão no plano do chão |
 | `Totem.jsx`, `totemFormas.js`, `temas.js` | totens na praça e a tela de descanso |
 | `TotemRestaurante.jsx`, `PainelShopping.jsx`, `PainelClube.jsx`, `Painel.jsx` | telas ampliadas dos totens e a moldura comum |

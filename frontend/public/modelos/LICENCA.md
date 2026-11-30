@@ -112,10 +112,20 @@ Os arquivos `-relevo.webp` são mapas normais calculados a partir das cores.
 Imagens próprias do projeto, em `frontend/public/texturas/totens/`: `<loja>-moldura.webp` (corpo do totem, extrudado a partir do contorno em `totemFormas.js`) e `<loja>.webp` (publicidade da tela). Os textos são escritos no código.
 
 
+## Senhora e pombos
+
+A senhora do banco usa o mesmo modelo da personagem (`personagens/mulher.glb`), com outras cores e só o trecho sentado da animação Female_Sitting; o movimento de jogar migalhas é feito no código, girando o braço direito (`Senhora.jsx`). Os pombos e as migalhas são feitos no código (`Pombos.jsx`).
+
 ## Marca
 
 O logo, o símbolo (`frontend/public/marca/`), o favicon, o ícone de atalho e o emblema do Clube FoodVille vêm da identidade própria do projeto. As fontes Merriweather e Montserrat (licença OFL) são instaladas pelo npm.
 
 ## Som
 
-`frontend/public/sons/fonte.mp3`: "Small Fountain", do usuário freesound_community no [Pixabay](https://pixabay.com/sound-effects/), sob a licença de conteúdo do Pixabay. Toca em repetição perto da fonte (`useSomDaFonte.js`), com o volume diminuindo com a distância.
+Os sons tocam em repetição, somados, em `useSons.js`. O volume passa pela Web Audio API, que também funciona no Safari do celular.
+
+| Arquivo em `frontend/public/sons/` | Uso na praça | Origem |
+|---|---|---|
+| `ambiente.mp3` | ambiente da praça, no mesmo volume em todo lugar | arquivo `robertomikihiro-ambiente-plaza-01-460479.mp3` |
+| `fonte.mp3` | água da fonte, mais alta perto dela | "Small Fountain", do usuário freesound_community no [Pixabay](https://pixabay.com/sound-effects/), sob a licença de conteúdo do Pixabay |
+| `pombos.mp3` | pombos, mais altos perto deles | arquivo `bird.mp3` |

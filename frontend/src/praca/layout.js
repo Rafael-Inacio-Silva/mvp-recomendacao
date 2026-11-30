@@ -101,6 +101,9 @@ export const BANCOS = [
   [5, 0],
 ]
 export const BANCO = { largura: 0.8, comprimento: 2.4 }
+// Senhora sentada no banco do leste, de frente para a fonte, dando migalhas aos pombos
+export const SENHORA = { x: BANCOS[1][0] + 0.02, z: BANCOS[1][1] + 0.55, giro: -Math.PI / 2 }
+export const POMBOS = { x: BANCOS[1][0] - 1.35, z: BANCOS[1][1] + 0.45, raio: 0.65 }
 
 const caixa = (x, z, largura, comprimento) => ({
   minX: x - largura / 2,
@@ -132,6 +135,8 @@ export const CAIXAS = [
 
 export const CIRCULOS = [
   { x: 0, z: 0, raio: FONTE.raio },
+  // Pés da senhora, que passam da frente do banco
+  { x: SENHORA.x - 0.5, z: SENHORA.z, raio: 0.3 },
   ...POSTES.map(([x, z]) => ({ x, z, raio: 0.22 })),
   ...MESAS.map(([x, z]) => ({ x, z, raio: 1.05 })),
   ...FACHADAS.filter(({ id }) => TOTENS[id].raio).map((fachada) => ({

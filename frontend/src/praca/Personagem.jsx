@@ -1,86 +1,127 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useMemo, useRef } from 'react'
 import { useFrame, useLoader } from '@react-three/fiber'
-import { AnimationMixer, Box3 } from 'three'
+import { AnimationMixer } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { alturaDoChao } from './layout'
-import { clone } from 'three/addons/utils/SkeletonUtils.js'
+import {
+  aproximarVelocidade,
+  avancarFase,
+  distanciaPorCiclo,
+  pesosDaLocomocao,
+  tempoDoClipe,
+} from './vrm/locomocao'
+import { MAPA_UAL } from './vrm/mapaUal'
+import { medirPassada } from './vrm/medirPassada'
+import { assentarPes, comVrm, medirTornozelo, piscar, prepararVrm } from './vrm/preparar'
+import { reanimar } from './vrm/reanimar'
 
-// Personagem CC0 do Quaternius, com o esqueleto e as animações no mesmo arquivo
-const ARQUIVO = '/modelos/personagens/mulher.glb'
-const ALTURA = 1.68
-const CLIPES = {
-  parado: { nome: 'Female_Idle', ritmo: 1 },
-  andar: { nome: 'Female_Walk', ritmo: 1.8 },
-  correr: { nome: 'Female_Run', ritmo: 1.2 },
+// Personagens VRoid (CC0), um por perfil, e as animações CC0 da Universal Animation Library
+const MODELOS = {
+  fiel: 'fiel',
+  explorador: 'explorador',
+  cliente_mexicano: 'cliente_mexicano',
+  cliente_indiano: 'cliente_indiano',
+  visitante: 'visitante',
 }
-const TRANSICAO = 0.25
+const arquivoDe = (perfil) =>
+  '/modelos/personagens/vroid/' + (MODELOS[perfil] || 'visitante') + '.vrm'
+const ANIMACOES = '/modelos/personagens/animacoes.glb'
+const CLIPES = { parado: 'Idle_Loop', andar: 'Walk_Formal_Loop', correr: 'Jog_Fwd_Loop' }
+// Acima disso, a mudança de lugar foi um salto, não um passo
+const SALTO = 15
+const ACELERACAO = 9
+const FRENAGEM = 12
 
-export default function Personagem({ posicao, cor, visivel }) {
-  const gltf = useLoader(GLTFLoader, ARQUIVO)
-  const grupo = useRef(null)
-  const atual = useRef('parado')
+// Altura de todos os personagens, para a praça manter a mesma escala
+const ALTURA = 1.62
 
-  // Cópia própria do modelo, para que outras pessoas possam usar o mesmo arquivo
-  const { modelo, escala, camisa } = useMemo(() => {
-    const modelo = clone(gltf.scene)
-    let camisa = null
-    modelo.traverse((objeto) => {
-      if (!objeto.isMesh) return
-      objeto.castShadow = true
-      // A caixa do esqueleto parado não acompanha a animação
-      objeto.frustumCulled = false
-      if (objeto.material.name === 'Shirt') {
-        objeto.material = objeto.material.clone()
-        camisa = objeto.material
-      }
+// Cada modelo carregado é preparado uma vez só, mesmo que o componente monte de novo
+const montados = new WeakMap()
+
+function montar(gltf, animacoes) {
+  if (montados.has(gltf)) return montados.get(gltf)
+  const { vrm, referencia } = prepararVrm(gltf, ALTURA)
+  const tornozelo = medirTornozelo(vrm, referencia)
+  const clipes = {}
+  for (const [estado, nome] of Object.entries(CLIPES)) {
+    const clipe = animacoes.animations.find((c) => c.name === nome)
+    clipes[estado] = reanimar({
+      origem: animacoes.scene,
+      clipe,
+      mapa: MAPA_UAL,
+      vrm,
+      nome: estado,
     })
-    modelo.updateMatrixWorld(true)
-    const caixa = new Box3().setFromObject(modelo)
-    return { modelo, escala: ALTURA / (caixa.max.y - caixa.min.y), camisa }
-  }, [gltf])
+  }
+  // Velocidade natural e distância por ciclo de cada clipe, medidas no próprio modelo
+  const passada = {
+    andar: medirPassada(vrm, clipes.andar, referencia),
+    correr: medirPassada(vrm, clipes.correr, referencia),
+  }
 
-  useEffect(() => {
-    if (camisa && cor) camisa.color.set(cor)
-  }, [camisa, cor])
+  const misturador = new AnimationMixer(vrm.scene)
+  const acoes = {}
+  for (const [estado, clipe] of Object.entries(clipes)) {
+    const acao = misturador.clipAction(clipe)
+    acao.setEffectiveWeight(estado === 'parado' ? 1 : 0)
+    // Andar e correr seguem a fase do passo, não o relógio
+    if (estado !== 'parado') acao.timeScale = 0
+    acao.play()
+    acoes[estado] = acao
+  }
+  misturador.update(0)
+  vrm.update(0)
+  vrm.springBoneManager?.reset()
+  const montagem = { vrm, referencia, misturador, acoes, passada, tornozelo }
+  montados.set(gltf, montagem)
+  return montagem
+}
 
-  const { misturador, acoes } = useMemo(() => {
-    const misturador = new AnimationMixer(modelo)
-    const acoes = {}
-    for (const [estado, { nome, ritmo }] of Object.entries(CLIPES)) {
-      const clipe = gltf.animations.find((c) => c.name.endsWith(nome))
-      acoes[estado] = misturador.clipAction(clipe).setEffectiveTimeScale(ritmo)
-    }
-    return { misturador, acoes }
-  }, [gltf, modelo])
-
-  useEffect(() => {
-    acoes.parado.play()
-    return () => misturador.stopAllAction()
-  }, [acoes, misturador])
+export default function Personagem({ posicao, perfil, visivel }) {
+  const gltf = useLoader(GLTFLoader, arquivoDe(perfil), comVrm)
+  const animacoes = useLoader(GLTFLoader, ANIMACOES)
+  const montagem = useMemo(() => montar(gltf, animacoes), [gltf, animacoes])
+  const estado = useRef({ fase: 0, velocidade: 0, anterior: null, piscar: 2, piscando: -1 })
 
   useFrame((_, delta) => {
+    const dt = Math.min(delta, 0.1)
+    const { vrm, referencia, misturador, acoes, passada, tornozelo } = montagem
     const ponto = posicao.current
+    const e = estado.current
+
+    // A velocidade vem do quanto a personagem andou de fato, já com as colisões
+    let medida = 0
+    if (e.anterior && dt > 0)
+      medida = Math.hypot(ponto.x - e.anterior.x, ponto.z - e.anterior.z) / dt
+    const saltou = medida > SALTO
+    if (saltou) {
+      medida = 0
+      e.velocidade = 0
+    }
+    e.anterior = { x: ponto.x, z: ponto.z }
+    e.velocidade = aproximarVelocidade(e.velocidade, medida, ACELERACAO, FRENAGEM, dt)
+
+    const { andar, correr } = passada
+    e.fase = avancarFase(e.fase, e.velocidade, distanciaPorCiclo(e.velocidade, andar, correr), dt)
+    acoes.andar.time = tempoDoClipe(e.fase, andar.deslocamento, andar.duracao)
+    acoes.correr.time = tempoDoClipe(e.fase, correr.deslocamento, correr.duracao)
+    const pesos = pesosDaLocomocao(e.velocidade, andar.velocidade, correr.velocidade)
+    for (const nome of Object.keys(acoes)) acoes[nome].setEffectiveWeight(pesos[nome])
+
     // Sobe no degrau das portas aos poucos, sem salto
     const piso = alturaDoChao(ponto.x, ponto.z)
-    const y = grupo.current.position.y
-    grupo.current.position.set(ponto.x, y + (piso - y) * Math.min(1, delta * 14), ponto.z)
+    const y = referencia.position.y
+    referencia.position.set(ponto.x, y + (piso - y) * Math.min(1, dt * 14), ponto.z)
     // O modelo olha para +z; quem anda com giro 0 vai para -z
-    grupo.current.rotation.y = (ponto.rumo ?? ponto.giro) + Math.PI
+    referencia.rotation.y = (ponto.rumo ?? ponto.giro) + Math.PI
 
-    const estado = ponto.movimento || 'parado'
-    if (estado !== atual.current) {
-      const anterior = acoes[atual.current]
-      const proxima = acoes[estado]
-      proxima.reset().play()
-      anterior.crossFadeTo(proxima, TRANSICAO, false)
-      atual.current = estado
-    }
-    misturador.update(Math.min(delta, 0.1))
+    piscar(vrm, e, dt)
+
+    misturador.update(dt)
+    assentarPes(vrm, referencia, tornozelo)
+    if (saltou) vrm.springBoneManager?.reset()
+    vrm.update(dt)
   })
 
-  return (
-    <group ref={grupo} visible={visivel}>
-      <primitive object={modelo} scale={escala} />
-    </group>
-  )
+  return <primitive object={montagem.referencia} visible={visivel} />
 }

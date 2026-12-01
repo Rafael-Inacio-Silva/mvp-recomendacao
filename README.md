@@ -416,7 +416,7 @@ Abra [o site local](http://127.0.0.1:5173/): o site é a **praça virtual da Foo
 | Ação | Computador | Celular |
 |---|---|---|
 | Andar | `W` `A` `S` `D` (ou setas para cima e para baixo); `Shift` corre | alavanca na tela |
-| Olhar | clique na praça para travar o mouse e girar a câmera em volta da personagem, `Esc` solta; as setas para os lados também giram | arrastar a tela |
+| Olhar | arrastar com o botão esquerdo gira a câmera em volta da personagem, com o cursor livre; as setas para os lados também giram | arrastar a tela |
 | Interagir | chegar perto de um totem e apertar `E` | botão que aparece perto do totem |
 
 Ao abrir ou recarregar a página, a tela **"Quem é você?"** aparece com a praça girando ao fundo: a pessoa escolhida é a jogadora. A praça é vista em terceira pessoa: a câmera fica atrás da personagem, que vira para o lado em que anda e corre com `Shift`. **Trocar**, no topo, volta à escolha sem recarregar. O pedido e a conversa são guardados por pessoa na sessão da aba. As fotos são opcionais, em `frontend/public/praca/avatares/` (`fiel.png`, `explorador.png`, `cliente_mexicano.png`, `cliente_indiano.png` e `visitante.png`, quadradas); `avatares.js` já separa quem é jogável de quem será NPC.
@@ -455,7 +455,9 @@ O site é feito em React com Vite, com um componente por arquivo em `frontend/sr
 | `Mexicano.jsx`, `MexicanoEnfeites.jsx`, `alvenaria.js` | restaurante mexicano com vãos abertos, interior e enfeites |
 | `Indiano.jsx`, `Shopping.jsx`, `Clube.jsx`, `pecas.jsx` | demais construções e peças comuns: vidro, portas abertas, sala interna e plantas |
 | `Jogador.jsx`, `Joystick.jsx` | câmera em terceira pessoa, que se aproxima ao encostar numa parede, teclado, mouse e toque |
-| `Personagem.jsx` | personagem animada (parada, andando e correndo), com a camisa na cor do perfil |
+| `Personagem.jsx` | personagem VRoid de cada perfil, carregada só depois da escolha, com piscar e molas de cabelo e roupa |
+| `vrm/reanimar.js`, `vrm/mapaUal.js` | animações da Universal Animation Library (Quaternius) aplicadas ao VRoid, corrigindo a diferença entre as poses de repouso |
+| `vrm/medirPassada.js`, `vrm/locomocao.js` | passada medida no próprio modelo; a fase do passo segue a distância percorrida, para os pés não deslizarem |
 | `CantoDosPombos.jsx`, `Senhora.jsx`, `Pombos.jsx` | senhora sentada no banco jogando migalhas; pombos que bicam, andam balançando a cabeça e se afastam de quem chega perto |
 | `useSons.js` | som ambiente, da fonte e dos pombos, somados, cada um mais alto perto da sua origem |
 | `layout.js`, `colisao.js` | posições dos objetos e colisão no plano do chão |
@@ -467,7 +469,9 @@ O site é feito em React com Vite, com um componente por arquivo em `frontend/sr
 
 Os letreiros aceitam arte própria em `frontend/public/praca/placas/` (PNG de 1600 × 400): `sabor-na-mesa.png`, `casa-masala.png`, `shopping.png` e `clube-foodville.png`. Sem o arquivo, a loja mostra o letreiro desenhado no código.
 
-A praça é carregada à parte, então a tela de carregamento aparece antes de o Three.js chegar. As árvores são do [Quaternius](https://quaternius.com), sob licença CC0; a fonte, os móveis, os postes e as texturas são próprios do projeto ([créditos](frontend/public/modelos/LICENCA.md)); o restante da cena é montado no código. As árvores repetidas são desenhadas em grupo (*instancing*).
+Os testes do frontend (Vitest) cobrem a locomoção e a conversão das animações: `npm run testar`, na pasta `frontend`.
+
+A praça é carregada à parte, então a tela de carregamento aparece antes de o Three.js chegar. As árvores e as animações são do [Quaternius](https://quaternius.com), e os personagens são da [VRoid/pixiv](https://opengameart.org/content/vroid-studio-cc0-models), todos sob licença CC0; a fonte, os móveis, os postes e as texturas são próprios do projeto ([créditos](frontend/public/modelos/LICENCA.md)); o restante da cena é montado no código. As árvores repetidas são desenhadas em grupo (*instancing*).
 
 As fontes de texto são instaladas pelo npm e servidas pelo próprio site. O código segue a formatação do Prettier: `npm run formatar` formata os arquivos, e `npm run conferir-formato` confere a formatação.
 

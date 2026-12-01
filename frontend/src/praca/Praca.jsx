@@ -10,7 +10,7 @@ import Joystick from './Joystick'
 import PainelClube from './PainelClube'
 import PainelShopping from './PainelShopping'
 import TotemRestaurante from './TotemRestaurante'
-import { AVATARES, montarElenco, nomeDe } from './avatares'
+import { montarElenco, nomeDe } from './avatares'
 import QuemEVoce from './QuemEVoce'
 import { useSons } from './useSons'
 import Retrato from './Retrato'
@@ -167,7 +167,7 @@ export default function Praca() {
       <div className="areaCena" ref={area}>
         <Cena
           placas={placas}
-          cor={AVATARES[cliente?.perfil]?.cor}
+          perfil={entrou ? cliente?.perfil : null}
           posicao={posicao}
           joystick={joystick}
           entrou={entrou}

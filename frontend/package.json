@@ -7,11 +7,13 @@
     "build": "vite build",
     "preview": "vite preview",
     "formatar": "prettier --write src",
-    "conferir-formato": "prettier --check src"
+    "conferir-formato": "prettier --check src",
+    "testar": "vitest run"
   },
   "dependencies": {
     "@fontsource-variable/montserrat": "5.3.0",
     "@fontsource/merriweather": "5.3.0",
+    "@pixiv/three-vrm": "3.6.1",
     "@react-three/fiber": "9.8.2",
     "react": "19.2.7",
     "react-dom": "19.2.7",
@@ -19,6 +21,7 @@
   },
   "devDependencies": {
     "prettier": "3.10.1",
-    "vite": "8.3.8"
+    "vite": "8.3.8",
+    "vitest": "5.1.2"
   }
 }

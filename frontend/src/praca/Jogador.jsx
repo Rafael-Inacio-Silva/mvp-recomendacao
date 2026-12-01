@@ -13,8 +13,9 @@ import {
 import { resolverColisao } from './colisao'
 import { FORMAS } from './totemFormas'
 
-const VELOCIDADE = 4.5
-const CORRIDA = 7.5
+// Perto das velocidades naturais da passada dos personagens, para os pés não deslizarem
+const VELOCIDADE = 2.2
+const CORRIDA = 4.5
 const GIRO_TECLADO = 1.8
 // Câmera atrás da personagem, mirando a altura do pescoço
 const DISTANCIA_CAMERA = 3.6

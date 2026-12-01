@@ -9,7 +9,7 @@ import Jogador from './Jogador'
 import Personagem from './Personagem'
 import Totem from './Totem'
 
-export default function Cena({ placas, cor, ...jogador }) {
+export default function Cena({ placas, perfil, ...jogador }) {
   return (
     <Canvas shadows="percentage" dpr={[1, 1.75]} camera={{ fov: 70, near: 0.1, far: 130 }}>
       {/* A névoa tem a cor do horizonte do céu */}
@@ -44,9 +44,12 @@ export default function Cena({ placas, cor, ...jogador }) {
         ))}
       </Suspense>
       <CantoDosPombos posicao={jogador.posicao} />
-      <Suspense fallback={null}>
-        <Personagem posicao={jogador.posicao} cor={cor} visivel={jogador.entrou && !jogador.foco} />
-      </Suspense>
+      {/* O modelo só é baixado depois que a pessoa é escolhida */}
+      {perfil && (
+        <Suspense fallback={null}>
+          <Personagem posicao={jogador.posicao} perfil={perfil} visivel={!jogador.foco} />
+        </Suspense>
+      )}
       <Jogador {...jogador} />
     </Canvas>
   )

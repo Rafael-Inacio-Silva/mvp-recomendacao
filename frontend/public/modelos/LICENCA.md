@@ -1,6 +1,6 @@
 # Créditos dos modelos 3D e das texturas
 
-Os modelos do Quaternius (árvores e personagem) são publicados sob [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (domínio público). A fonte, os bancos, as mesas, os postes e as texturas são próprios do projeto.
+Os modelos e as animações do Quaternius são publicados sob [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/) (domínio público). A fonte, os bancos, as mesas, os postes e as texturas são próprios do projeto.
 
 ## Quaternius
 
@@ -11,13 +11,27 @@ Os modelos do Quaternius (árvores e personagem) são publicados sob [CC0 1.0](h
 | `arvores/arvore.glb` | árvore de copa redonda | [poly.pizza/m/qZtx0AHhcy](https://poly.pizza/m/qZtx0AHhcy) |
 | `arvores/pinheiro.glb` | pinheiro | [poly.pizza/m/79gmlLnweB](https://poly.pizza/m/79gmlLnweB) |
 
-Personagem de [Quaternius](https://quaternius.com), baixada pelo Poly Pizza, com o esqueleto e as animações no mesmo arquivo. A cor da camisa muda no código, conforme o perfil.
+Animações da [Universal Animation Library](https://quaternius.itch.io/universal-animation-library) (Quaternius, CC0), versão Standard. Do arquivo original ficaram só os clipes usados, sem a malha.
 
-| Arquivo | Uso na praça | Origem |
-|---|---|---|
-| `personagens/mulher.glb` | personagem de quem joga, com as animações parada, andando e correndo | [poly.pizza/m/jpKRgGDxhk](https://poly.pizza/m/jpKRgGDxhk) |
+| Arquivo | Uso na praça |
+|---|---|
+| `personagens/animacoes.glb` | clipes Idle_Loop, Walk_Formal_Loop, Jog_Fwd_Loop e Sitting_Idle_Loop, aplicados aos personagens VRoid |
 
 As texturas originais foram separadas dos modelos, para as duas árvores usarem a mesma casca. A geometria e o mapeamento UV não mudaram.
+
+
+## VRoid
+
+Personagens de quem joga, do pacote [VRoid Studio CC0 models](https://opengameart.org/content/vroid-studio-cc0-models) (OpenGameArt), publicados pela VRoid/pixiv sob [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Os arquivos VRM 0.x foram mantidos, com MToon, contornos, expressões e molas de cabelo e roupa; só as texturas foram reduzidas (corpo e roupa a 1024 px, mapas de relevo a 512 px) e convertidas para webp.
+
+| Arquivo em `personagens/vroid/` | Modelo original | Perfil |
+|---|---|---|
+| `fiel.vrm` | AvatarSample_E | Carla B. |
+| `explorador.vrm` | Sakurada Fumiriya | Murilo V. |
+| `cliente_mexicano.vrm` | Sendagaya Shino | Ana V. |
+| `cliente_indiano.vrm` | AvatarSample_D | Isabela T. |
+| `visitante.vrm` | AvatarSample_G | Visitante |
+| `senhora.vrm` | Base_Female | senhora do banco (cabelo e roupa recoloridos no código) |
 
 ## Texturas das árvores
 
@@ -114,7 +128,7 @@ Imagens próprias do projeto, em `frontend/public/texturas/totens/`: `<loja>-mol
 
 ## Senhora e pombos
 
-A senhora do banco usa o mesmo modelo da personagem (`personagens/mulher.glb`), com outras cores e só o trecho sentado da animação Female_Sitting; o movimento de jogar migalhas é feito no código, girando o braço direito (`Senhora.jsx`). Os pombos e as migalhas são feitos no código (`Pombos.jsx`).
+A senhora do banco é o VRoid `senhora.vrm`, com a animação sentada da Universal Animation Library; o movimento de jogar migalhas é feito no código, girando o braço direito (`Senhora.jsx`). Os pombos e as migalhas são feitos no código (`Pombos.jsx`).
 
 ## Marca
 

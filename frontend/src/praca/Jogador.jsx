@@ -14,8 +14,8 @@ import { resolverColisao } from './colisao'
 import { FORMAS } from './totemFormas'
 
 // A animação acompanha a distância percorrida, então os pés não deslizam em nenhuma das duas
-export const VELOCIDADE = 3.4
-const CORRIDA = 6.2
+export const VELOCIDADE = 1.78
+const CORRIDA = 3.69
 const GIRO_TECLADO = 1.8
 // Câmera atrás da personagem, mirando a altura do pescoço
 const DISTANCIA_CAMERA = 3.6

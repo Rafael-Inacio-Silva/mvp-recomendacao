@@ -104,7 +104,7 @@ export default function Personagem({ posicao, perfil, visivel }) {
     e.velocidade = aproximarVelocidade(e.velocidade, medida, ACELERACAO, FRENAGEM, dt)
 
     const { correr } = passada
-    // Até a velocidade de caminhada vale só o passo de andar, em ritmo mais rápido
+    // Até a velocidade de caminhada vale só o passo de andar
     const andar = { ...passada.andar, velocidade: Math.max(passada.andar.velocidade, VELOCIDADE) }
     e.fase = avancarFase(e.fase, e.velocidade, distanciaPorCiclo(e.velocidade, andar, correr), dt)
     acoes.andar.time = tempoDoClipe(e.fase, andar.deslocamento, andar.duracao)

@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
   analisarPassada,
-  aproximarVelocidade,
   avancarFase,
   distanciaPorCiclo,
   normalizarAngulo,
@@ -13,16 +12,10 @@ import {
 const andar = { velocidade: 1.5, distanciaPorCiclo: 1.5 }
 const correr = { velocidade: 3, distanciaPorCiclo: 2.1 }
 
-describe('ângulos e velocidade', () => {
+describe('ângulos', () => {
   it('normaliza para [-PI, PI)', () => {
     expect(normalizarAngulo(3 * Math.PI)).toBeCloseTo(-Math.PI)
     expect(normalizarAngulo(-Math.PI / 2 - 2 * Math.PI)).toBeCloseTo(-Math.PI / 2)
-  })
-
-  it('acelera e freia com limites próprios', () => {
-    expect(aproximarVelocidade(0, 2, 4, 6, 0.1)).toBeCloseTo(0.4)
-    expect(aproximarVelocidade(2, 0, 4, 6, 0.1)).toBeCloseTo(1.4)
-    expect(aproximarVelocidade(1.9, 2, 4, 6, 0.1)).toBe(2)
   })
 })
 

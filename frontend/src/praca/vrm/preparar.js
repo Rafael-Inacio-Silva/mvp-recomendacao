@@ -9,14 +9,14 @@ const PISCADA = 0.16
  * Deixa o VRM pronto para a praça: vértices e esqueletos enxutos, virado para +z, com sombra e na
  * altura pedida. Devolve o grupo que posiciona o personagem.
  */
-export function prepararVrm(gltf, altura, { largura = 1, sombra = true } = {}) {
+export function prepararVrm(gltf, altura, { largura = 1 } = {}) {
   const vrm = gltf.userData.vrm
   VRMUtils.removeUnnecessaryVertices(gltf.scene)
   VRMUtils.combineSkeletons(gltf.scene)
   VRMUtils.rotateVRM0(vrm)
   vrm.scene.traverse((objeto) => {
     if (!objeto.isMesh) return
-    objeto.castShadow = sombra
+    objeto.castShadow = true
     // A caixa do esqueleto parado não acompanha a animação
     objeto.frustumCulled = false
   })

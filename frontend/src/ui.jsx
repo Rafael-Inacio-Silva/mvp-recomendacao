@@ -35,18 +35,6 @@ export function Icone({ nome, tam = 20 }) {
   )
 }
 
-// Logotipo desenhado em CSS: folhas (i) e, na versão da plataforma, a tigela (b)
-export function Marca({ plataforma = false }) {
-  return (
-    <span className={'marca' + (plataforma ? ' plataforma' : '')} aria-hidden="true">
-      <i />
-      <i />
-      <i />
-      <b />
-    </span>
-  )
-}
-
 export function LogoFoodVille() {
   return <img className="logo" src="/marca/logo.webp" alt="FoodVille" width="925" height="200" />
 }

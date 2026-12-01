@@ -31,7 +31,7 @@ site (Vercel) → API (Render) → serviço do chat → assistente: orquestrador
 | `agente` | assistente de conversa: orquestrador, analistas, fontes de dados e prompts | RF-07, RF-08, RN-10, RN-11, RNF-03 |
 | `servicos` | validações e regras de negócio das rotas: lojas, cardápio, sugestões e conversas do chat | RF-01, RF-02, RF-04, RF-06, RF-07, RF-08, RN-09 |
 | `api` | controller: recebe as requisições do site, chama os serviços e converte os erros em status HTTP | RF-01, RF-02, RF-04, RF-06, RF-07, RF-08 |
-| `frontend/` | cardápio, carrinho com sugestões e chat por loja (React e Vite); a praça virtual entra na próxima etapa | RF-01, RF-02, RF-07 |
+| `frontend/` | praça virtual em 3D: totens com cardápio e pedido, atendentes com o chat de cada loja, painel do Shopping e cupons do clube | RF-01, RF-02, RF-07 |
 | `praca` | base fictícia, recomendação em três grupos (frequência, item-item e populares do bairro) com nota ponderada, validação da consulta, serviço e rotas (seção 7) | RF-P01 a RF-P07, RN-P01 a RN-P07 |
 
 O recomendador não depende do site, da explicação nem do assistente. Assim, ele pode ser testado sozinho, e a forma de explicar pode mudar sem afetar as sugestões.
@@ -49,8 +49,9 @@ O recomendador não depende do site, da explicação nem do assistente. Assim, e
 | Artigos do cardápio | OpenAI `gpt-6-luna` (Responses API, saída em JSON) | tarefa de linguagem; roda uma vez no pipeline e o resultado fica salvo |
 | Assistente de conversa | OpenAI `gpt-6-luna` (Responses API, function calling) | coordenador e analistas entendem as perguntas e escrevem as respostas; os fatos vêm dos dados da loja |
 | API | FastAPI e uvicorn, no Render (plano gratuito) | rotas em Python sobre o código que já existe; o Render atualiza a cada envio ao GitHub |
+| Praça em 3D | React Three Fiber (Three.js) e @pixiv/three-vrm | cena e personagens VRM em cel shading no navegador, sem motor de jogo |
 | Site | React e Vite, na Vercel | interface separada do backend; a Vercel repassa as chamadas `/api` ao Render |
-| Testes | pytest | testes das regras de negócio, da montagem do assistente, dos serviços e da API |
+| Testes | pytest e Vitest | regras de negócio, assistente, serviços e API; no site, a locomoção e a conversão das animações |
 
 ## 3. Organização do código
 
@@ -115,7 +116,7 @@ mvp-recomendacao/
 │   ├── public/modelos/          # modelos 3D CC0 da praça, com a origem em LICENCA.md
 │   └── src/
 │       ├── main.jsx             # abre a praça
-│       ├── praca/               # praça virtual em 3D: cena, movimento, colisão e totens
+│       ├── praca/               # praça virtual em 3D: cena, movimento, colisão, totens e atendentes
 │       │   └── vrm/             # personagens VRoid: animações convertidas e passada sem deslize
 │       ├── Conversa.jsx         # conversa com a assistente, aberta ao falar com a atendente da loja
 │       ├── ItensDoPedido.jsx    # itens e sugestões do pedido, no totem da loja
@@ -293,7 +294,9 @@ Os resultados de cada loja estão nos relatórios: [Sabor na Mesa](mexicano/rela
 
 ## 6. Testes
 
-Os testes usam pytest (`python -m pytest`). Os das regras de negócio usam regras pequenas montadas no próprio teste; os da API e do assistente usam os dados das lojas e são pulados quando os arquivos gerados não existem. Nenhum teste chama o LLM.
+No site, o Vitest (`npm run testar`, em `frontend/`) cobre os módulos puros de `praca/vrm/`: pesos e fase da caminhada, análise da passada, passada mais longa e conversão das animações para o VRM.
+
+No backend, os testes usam pytest (`python -m pytest`). Os das regras de negócio usam regras pequenas montadas no próprio teste; os da API e do assistente usam os dados das lojas e são pulados quando os arquivos gerados não existem. Nenhum teste chama o LLM.
 
 | Arquivo | Teste | Regra verificada |
 |---|---|---|
@@ -347,3 +350,9 @@ Em “Você pode gostar”, o sinal é dividido pela maior afinidade entre os ca
 **Validação.** `validar_consulta` segue o formato do validador do carrinho: `id_cliente` (`invalid_type`, `out_of_range`), `bairro` (`null` para o visitante sem bairro, `invalid_type`, `empty`, `unknown_bairro`) e campos não previstos (`unknown_field`). O serviço devolve 404 para um cliente que não existe.
 
 **Avaliação.** `avaliar_praca.py` monta o índice só com o treino, sorteia 3.000 clientes que pediram nas duas partes e compara o painel com os mais pedidos da cidade e do bairro, o item-item com o user-user e o painel com e sem a nota. Os resultados estão no [relatório](restaurantes/relatorio.md).
+
+### Site em 3D
+
+O site é a própria praça (`frontend/src/praca/`). A câmera segue o personagem em terceira pessoa, e a colisão é calculada no plano do chão. Ao chegar perto de um totem ou de uma atendente, o site abre a tela correspondente: o totem de cada restaurante tem o cardápio e o pedido, a atendente abre o chat da loja, o totem do Shopping mostra os três grupos e o do clube, os cupons.
+
+**Personagens.** São modelos VRM 0.x (VRoid, CC0), com material MToon, contornos, piscar e molas de cabelo e roupa. As animações CC0 da Universal Animation Library são convertidas no navegador para os ossos de cada modelo (`vrm/reanimar.js`), usando a pose em T como repouso. A passada é medida no próprio modelo (`vrm/medirPassada.js`), e a fase do passo segue a distância percorrida, para os pés não deslizarem. O modelo de quem joga só é baixado depois da escolha da pessoa.

@@ -13,12 +13,6 @@ export function normalizarAngulo(angulo) {
   return a - Math.PI
 }
 
-// Velocidade com aceleração e frenagem limitadas (m/s²)
-export function aproximarVelocidade(atual, alvo, aceleracao, frenagem, dt) {
-  if (alvo > atual) return Math.min(alvo, atual + aceleracao * dt)
-  return Math.max(alvo, atual - frenagem * dt)
-}
-
 // Pesos de parado, andar e correr pela velocidade, com as velocidades naturais de cada clipe
 export function pesosDaLocomocao(velocidade, andar, correr) {
   if (velocidade <= 0) return { parado: 1, andar: 0, correr: 0 }

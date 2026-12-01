@@ -22,7 +22,7 @@ As texturas originais foram separadas dos modelos, para as duas árvores usarem 
 
 ## VRoid
 
-Personagens de quem joga, do pacote [VRoid Studio CC0 models](https://opengameart.org/content/vroid-studio-cc0-models) (OpenGameArt), publicados pela VRoid/pixiv sob [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Os arquivos VRM 0.x foram mantidos, com MToon, contornos, expressões e molas de cabelo e roupa; só as texturas foram reduzidas (corpo e roupa a 1024 px, mapas de relevo a 512 px) e convertidas para webp.
+Personagens de quem joga, atendentes e senhora do banco, do pacote [VRoid Studio CC0 models](https://opengameart.org/content/vroid-studio-cc0-models) (OpenGameArt), publicados pela VRoid/pixiv sob [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Os arquivos VRM 0.x foram mantidos, com MToon, contornos, expressões e molas de cabelo e roupa; só as texturas foram reduzidas (corpo e roupa a 1024 px, mapas de relevo a 512 px) e convertidas para webp.
 
 | Arquivo em `personagens/vroid/` | Modelo original | Perfil |
 |---|---|---|

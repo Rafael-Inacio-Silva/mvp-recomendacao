@@ -93,8 +93,6 @@ svg {
 .contorno,
 .link,
 .icone,
-.bairro,
-.onde,
 .chatTopo strong {
   display: inline-flex;
   align-items: center;
@@ -139,103 +137,18 @@ nav button:hover {
   gap: 0.27em;
   white-space: nowrap;
 }
-.marca {
-  position: relative;
-  display: inline-block;
-  width: 1.05em;
-  height: 0.95em;
-  flex: none;
-}
-.marca i {
-  position: absolute;
-  width: 26%;
-  height: 64%;
-  background: var(--verde);
-  left: 38%;
-  bottom: 10%;
-  border-radius: 0 95% 0 95%;
-  transform: rotate(-28deg);
-  transform-origin: 50% 95%;
-}
-.marca i:first-child {
-  transform: rotate(-67deg);
-  height: 52%;
-  left: 30%;
-}
-.marca i:last-of-type {
-  transform: rotate(29deg);
-  height: 75%;
-  left: 48%;
-}
-.plataforma i {
-  bottom: 28%;
-}
-.plataforma b {
-  position: absolute;
-  bottom: 0;
-  left: 3%;
-  width: 94%;
-  height: 38%;
-  background: var(--barro);
-  border-radius: 4% 4% 70% 70% / 5% 5% 100% 100%;
-}
-.entrada {
-  text-align: center;
-  max-width: 1150px;
-  padding: clamp(24px, 4vh, 48px) 0 12px;
-}
-.filete {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  color: var(--lima);
-  margin: 0.9rem auto 1.6rem;
-}
-.filete i {
-  width: 37px;
-  height: 2px;
-  background: var(--lima);
-}
-.filete b {
-  width: 6px;
-  height: 6px;
-  background: var(--barro);
-  transform: rotate(45deg);
-}
-.entrada h1 {
-  font-size: clamp(3rem, 6.2vw, 5.8rem);
-  line-height: 1.03;
-}
 
 .painel,
-.prato,
 .sugestao,
 dialog {
   background: var(--cartao);
   border: 1px solid var(--linha);
   border-radius: 16px;
 }
-.bairro svg {
-  color: var(--barro);
-}
 footer {
   color: var(--muted);
   font-size: 0.85rem;
   padding: 22px 0 12px;
-}
-.topo {
-  border-bottom: 1px solid var(--linha);
-  background: var(--cartao);
-}
-.topo .largura {
-  display: flex;
-  align-items: center;
-  gap: clamp(14px, 2.5vw, 36px);
-  min-height: 74px;
-}
-.topo .palavra {
-  font-size: clamp(1.65rem, 2.65vw, 2.5rem);
 }
 nav {
   display: flex;
@@ -251,10 +164,6 @@ nav [aria-current] {
   color: var(--barro);
   text-decoration: underline;
   text-underline-offset: 7px;
-}
-.onde {
-  margin-left: auto;
-  font-size: 0.87rem;
 }
 .categorias,
 .perguntas {
@@ -294,40 +203,13 @@ nav [aria-current] {
   background: transparent;
   padding: 0.35rem;
 }
-.prato {
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  border-radius: 12px;
-}
-.prato > div {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  flex: 1;
-  padding: 15px;
-  width: 100%;
-}
-.prato details {
-  color: var(--muted);
-  margin: 10px 0 16px;
-  font-size: 0.85rem;
-}
 summary {
   cursor: pointer;
-}
-.prato .botao {
-  margin-top: auto;
-  width: 100%;
-  padding: 0.49rem;
 }
 .selecionado,
 .selecionado:hover:not(:disabled) {
   color: var(--verde);
   background: #e8ecd9;
-}
-.mais {
-  margin-top: 20px;
 }
 .painel {
   padding: clamp(17px, 2vw, 28px);
@@ -369,9 +251,6 @@ summary {
 .vazio p {
   color: var(--verde);
   font-weight: 600;
-}
-.sugestoes h2 {
-  margin-bottom: 14px;
 }
 .sugestao {
   display: flex;
@@ -469,17 +348,7 @@ dialog::backdrop {
 dialog .botao {
   margin-top: 0.8rem;
 }
-@media (max-width: 980px) {
-  .onde {
-    display: none;
-  }
-}
 @media (max-width: 730px) {
-  .topo .largura {
-    flex-wrap: wrap;
-    gap: 10px;
-    padding-block: 12px;
-  }
   nav {
     order: 3;
     width: 100%;
@@ -498,14 +367,6 @@ dialog .botao {
   .sugestao > div {
     flex: 1;
     min-width: 140px;
-  }
-}
-@media (max-width: 420px) {
-  .prato > div {
-    padding: 10px;
-  }
-  .prato h3 {
-    font-size: 1.2rem;
   }
 }
 

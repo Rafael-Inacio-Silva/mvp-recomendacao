@@ -7,6 +7,8 @@
 
 ## 1. Propósito
 
+> Proposta da primeira etapa, a recomendação. A praça em 3D, tratada aqui como segunda etapa, foi construída depois e está descrita no [README](../../README.md#praça-virtual).
+
 Este documento apresenta a proposta da equipe de tecnologia para a recomendação personalizada de restaurantes da praça virtual da FoodVille. A partir do histórico de pedidos, o sistema monta para cada cliente um painel com três grupos: **Peça de novo**, **Você pode gostar** e **Populares na sua região**, cada um já ordenado e com a explicação de cada restaurante.
 
 O objetivo de negócio é facilitar a escolha de quem já tem restaurantes preferidos e, ao mesmo tempo, levar o cliente a descobrir restaurantes novos.

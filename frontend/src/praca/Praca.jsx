@@ -11,7 +11,7 @@ import PainelClube from './PainelClube'
 import PainelShopping from './PainelShopping'
 import TotemRestaurante from './TotemRestaurante'
 import PainelAtendente from './PainelAtendente'
-import { montarElenco, nomeDe } from './avatares'
+import { nomeDe } from './avatares'
 import QuemEVoce from './QuemEVoce'
 import { useSons } from './useSons'
 import Retrato from './Retrato'
@@ -63,9 +63,7 @@ export default function Praca() {
   const [cupons, repetirCupons] = useConsulta('cupons')
 
   const listaExemplos = exemplos.dados || []
-  // O elenco já separa quem é jogável de quem será NPC
-  const elenco = montarElenco(listaExemplos, perfil)
-  const cliente = elenco.jogador
+  const cliente = listaExemplos.find((p) => p.perfil === perfil) || null
   // Cada pessoa fica no próprio bairro
   const bairro = cliente?.bairro
   const [recomendacoes, repetirRecomendacoes] = useRecomendacoes(

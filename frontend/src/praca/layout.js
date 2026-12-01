@@ -1,7 +1,6 @@
 // Medidas e posições da praça, em metros. O centro é a fonte; -z é o norte.
 export const LIMITE = 17.5
 export const RAIO_JOGADOR = 0.4
-export const ALTURA_OLHOS = 1.65
 
 export const FACHADA = { largura: 13, altura: 5.4, profundidade: 3, distancia: 16.5 }
 

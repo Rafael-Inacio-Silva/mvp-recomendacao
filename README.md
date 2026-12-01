@@ -1,16 +1,20 @@
 # MVP de recomendação de itens — FoodVille
 
-**Recomendação "compre junto" para delivery**: regras de associação calculadas a partir dos pedidos sugerem o complemento do carrinho com uma frase explicando o porquê, e uma **assistente de conversa em agentes** (orquestrador e analistas com LLM) responde sobre o cardápio, as combinações e a loja, sempre com os dados do restaurante.
+**Uma praça de delivery em 3D, com recomendação em dois níveis.** O cliente passeia com o seu personagem pela praça da FoodVille: em cada restaurante, as regras de associação calculadas a partir dos pedidos sugerem o complemento do carrinho com uma frase explicando o porquê, e uma **assistente de conversa em agentes** (orquestrador e analistas com LLM) responde sobre o cardápio, as combinações e a loja; no Shopping, o histórico de pedidos vira uma **recomendação personalizada de restaurantes**.
 
-**[Abrir o site no ar](https://mvp-recomendacao.vercel.app)** · `Python` · `pandas` · `mlxtend (Apriori)` · `SciPy (filtragem colaborativa)` · `FastAPI` · `OpenAI` · `React` · `Vite` · `pytest`
+**[Abrir o site no ar](https://mvp-recomendacao.vercel.app)** · `Python` · `pandas` · `mlxtend (Apriori)` · `SciPy (filtragem colaborativa)` · `FastAPI` · `OpenAI` · `React` · `React Three Fiber` · `VRM` · `pytest` · `Vitest`
 
-![Cardápio da Sabor na Mesa com dois itens no pedido e a sugestão "Combina com seu pedido" ao lado](docs/imagens/cardapio.jpg)
+![Praça virtual da FoodVille ao entardecer, com o personagem de quem joga, a fonte, os bancos e os restaurantes](docs/imagens/praca.jpg)
 
-*Cardápio da Sabor na Mesa: ao adicionar o Bowl de Frango e os Nachos com Guacamole, o resumo do pedido mostra na hora a sugestão do recomendador, com a frase montada a partir da regra que a gerou.*
+*A praça virtual: Sabor na Mesa ao fundo, o Clube FoodVille à esquerda e a Casa Masala à direita.*
 
-| Escolha da loja | Pedido com sugestões | Conversa com a assistente |
+| Quem é você? | Cardápio no totem | Pedido com sugestões |
 |---|---|---|
-| ![Página inicial com as duas lojas](docs/imagens/entrada.jpg) | ![Página do pedido com as 3 sugestões e as frases](docs/imagens/pedido.jpg) | ![Chat com a Maya, da Casa Masala, respondendo sobre o arroz pilau e o que sai junto com o naan](docs/imagens/chat.jpg) |
+| ![Tela de escolha entre cinco pessoas, cada uma com o próprio histórico](docs/imagens/entrada.jpg) | ![Totem da Sabor na Mesa com o cardápio e a faixa Combina com seu pedido](docs/imagens/cardapio.jpg) | ![Aba Meu pedido com as sugestões e a frase de cada uma](docs/imagens/pedido.jpg) |
+
+| Conversa com a atendente | Recomendação no Shopping | Senhora e pombos |
+|---|---|---|
+| ![A atendente Lupe ao lado do chat da Sabor na Mesa](docs/imagens/atendente.jpg) | ![Painel do Shopping com os grupos Peça de novo e Você pode gostar](docs/imagens/shopping.jpg) | ![Senhora sentada no banco jogando migalhas aos pombos](docs/imagens/banco.jpg) |
 
 Projeto preparado para a entrevista a partir de um cenário fictício. Restaurantes de São Paulo pedem à FoodVille, plataforma fictícia de delivery, um MVP que recomende itens com base no carrinho do delivery, usando regras de associação calculadas a partir dos pedidos. Como diferencial, a FoodVille propõe um assistente de conversa, que tira dúvidas do cliente sobre o cardápio, as combinações de itens e a loja. A área de produto da própria FoodVille também pede a recomendação personalizada de restaurantes para a sua praça virtual, a partir do histórico de pedidos: Peça de novo, Você pode gostar (filtragem colaborativa item-item) e Populares na sua região, com nota ponderada no estilo IMDb ([Praça virtual](#praça-virtual-recomendação-de-restaurantes)).
 
@@ -329,7 +333,7 @@ python avaliar_assistente.py --loja indiano --sem-juiz
 
 ## Praça virtual: recomendação de restaurantes
 
-A área de produto da FoodVille, plataforma fictícia de delivery de São Paulo, pediu à equipe de tecnologia a recomendação personalizada de restaurantes da sua **praça virtual**: o cliente passeia com um avatar e recebe um painel com até 10 restaurantes, em três grupos. A praça (mapa e avatar) é a próxima etapa; esta entrega é a API que alimenta o painel.
+A área de produto da FoodVille, plataforma fictícia de delivery de São Paulo, pediu à equipe de tecnologia a recomendação personalizada de restaurantes da sua **praça virtual**: o cliente passeia com um personagem e, no totem do Shopping, recebe um painel com até 10 restaurantes, em três grupos. Esta seção descreve a recomendação; o site em 3D está em [Praça virtual](#praça-virtual).
 
 | Cliente | Solicitação | Proposta | Relatório | Pedidos | Clientes | Restaurantes |
 |---|---|---|---|---|---|---|
@@ -417,11 +421,13 @@ Abra [o site local](http://127.0.0.1:5173/): o site é a **praça virtual da Foo
 |---|---|---|
 | Andar | `W` `A` `S` `D` (ou setas para cima e para baixo); `Shift` corre | alavanca na tela |
 | Olhar | arrastar com o botão esquerdo gira a câmera em volta da personagem, com o cursor livre; as setas para os lados também giram | arrastar a tela |
-| Interagir | chegar perto de um totem e apertar `E` | botão que aparece perto do totem |
+| Interagir | chegar perto de um totem ou de uma atendente e apertar `E` | botão que aparece perto do totem ou da atendente |
 
-Ao abrir ou recarregar a página, a tela **"Quem é você?"** aparece com a praça girando ao fundo: a pessoa escolhida é a jogadora. A praça é vista em terceira pessoa: a câmera fica atrás da personagem, que vira para o lado em que anda e corre com `Shift`. **Trocar**, no topo, volta à escolha sem recarregar. O pedido e a conversa são guardados por pessoa na sessão da aba. As fotos são opcionais, em `frontend/public/praca/avatares/` (`fiel.png`, `explorador.png`, `cliente_mexicano.png`, `cliente_indiano.png` e `visitante.png`, quadradas); `avatares.js` já separa quem é jogável de quem será NPC.
+Ao abrir ou recarregar a página, a tela **"Quem é você?"** aparece com a praça girando ao fundo: a pessoa escolhida é a jogadora. A praça é vista em terceira pessoa: a câmera fica atrás da personagem, que vira para o lado em que anda e corre com `Shift`. **Trocar**, no topo, volta à escolha sem recarregar. O pedido e a conversa são guardados por pessoa na sessão da aba. As fotos são opcionais, em `frontend/public/praca/avatares/` (`fiel.png`, `explorador.png`, `cliente_mexicano.png`, `cliente_indiano.png` e `visitante.png`, quadradas).
 
-Cada pessoa fica no próprio bairro, mostrado no topo e usado nos populares da região; o visitante fica em Pinheiros. Sobre os dois restaurantes gira uma moeda com a nota e o número de pedidos (a base não tem a quantidade de avaliações), com uma segunda moeda quando há cupom; sobre o clube gira um cupom. O Shopping não tem placa de nota:
+Cada pessoa fica no próprio bairro, mostrado no topo e usado nos populares da região; o visitante fica em Pinheiros. Sobre os dois restaurantes gira uma moeda com a nota e o número de pedidos (a base não tem a quantidade de avaliações), com uma segunda moeda quando há cupom; sobre o clube gira um cupom. O Shopping não tem placa de nota.
+
+No banco do leste, uma senhora joga migalhas aos pombos, que se afastam de quem chega perto. A praça tem som ambiente, e a fonte e os pombos ficam mais altos perto de cada um.
 
 Ao lado de cada entrada há um **totem**. Ao usá-lo, a câmera se aproxima e a tela se amplia sobre a praça; `Esc` ou o botão de fechar voltam à caminhada. No celular, a tela ocupa o visor inteiro. Toda a escolha acontece no totem:
 
@@ -458,6 +464,7 @@ O site é feito em React com Vite, com um componente por arquivo em `frontend/sr
 | `Indiano.jsx`, `Shopping.jsx`, `Clube.jsx`, `pecas.jsx` | demais construções e peças comuns: vidro, portas abertas, sala interna e plantas |
 | `Jogador.jsx`, `Joystick.jsx` | câmera em terceira pessoa, que se aproxima ao encostar numa parede, teclado, mouse e toque |
 | `Personagem.jsx` | personagem VRoid de cada perfil, carregada só depois da escolha, com piscar e molas de cabelo e roupa |
+| `vrm/preparar.js`, `vrm/alongarPassada.js` | preparação dos modelos VRoid, pés assentados no chão e passada mais longa na caminhada |
 | `vrm/reanimar.js`, `vrm/mapaUal.js` | animações da Universal Animation Library (Quaternius) aplicadas ao VRoid, corrigindo a diferença entre as poses de repouso |
 | `vrm/medirPassada.js`, `vrm/locomocao.js` | passada medida no próprio modelo; a fase do passo segue a distância percorrida, para os pés não deslizarem |
 | `CantoDosPombos.jsx`, `Senhora.jsx`, `Pombos.jsx` | senhora sentada no banco jogando migalhas; pombos que bicam, andam balançando a cabeça e se afastam de quem chega perto |
@@ -472,7 +479,7 @@ O site é feito em React com Vite, com um componente por arquivo em `frontend/sr
 
 Os letreiros aceitam arte própria em `frontend/public/praca/placas/` (PNG de 1600 × 400): `sabor-na-mesa.png`, `casa-masala.png`, `shopping.png` e `clube-foodville.png`. Sem o arquivo, a loja mostra o letreiro desenhado no código.
 
-Os testes do frontend (Vitest) cobrem a locomoção e a conversão das animações: `npm run testar`, na pasta `frontend`.
+Os testes do frontend (Vitest) cobrem a locomoção, a passada e a conversão das animações: `npm run testar`, na pasta `frontend`.
 
 A praça é carregada à parte, então a tela de carregamento aparece antes de o Three.js chegar. As árvores e as animações são do [Quaternius](https://quaternius.com), e os personagens são da [VRoid/pixiv](https://opengameart.org/content/vroid-studio-cc0-models), todos sob licença CC0; a fonte, os móveis, os postes e as texturas são próprios do projeto ([créditos](frontend/public/modelos/LICENCA.md)); o restante da cena é montado no código. As árvores repetidas são desenhadas em grupo (*instancing*).
 

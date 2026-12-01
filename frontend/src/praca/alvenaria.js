@@ -71,8 +71,6 @@ export function caixaEmMetros(x, y, z, ladrilho) {
 }
 
 // Arco recortado em lóbulos, com uma ponta no alto, usado no restaurante indiano
-export const alturaDoArcoRecortado = (meia) => meia * 1.31
-
 export function pontosRecortados(centro, meia, arranque) {
   return Array.from({ length: 141 }, (_, i) => {
     const angulo = Math.PI - (Math.PI * i) / 140

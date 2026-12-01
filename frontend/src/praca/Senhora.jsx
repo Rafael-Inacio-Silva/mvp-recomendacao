@@ -41,7 +41,11 @@ function pintar(material, cor) {
   return novo
 }
 
+// O modelo é preparado uma vez só: repetir a preparação mudaria a altura em que ela se senta
+const montados = new WeakMap()
+
 function montar(gltf, animacoes) {
+  if (montados.has(gltf)) return montados.get(gltf)
   const { vrm, referencia } = prepararVrm(gltf, ALTURA, { largura: LARGURA })
   vrm.scene.traverse((objeto) => {
     if (!objeto.isMesh) return
@@ -78,7 +82,9 @@ function montar(gltf, animacoes) {
     antebraco: vrm.humanoid.getNormalizedBoneNode('rightLowerArm'),
     mao: vrm.humanoid.getRawBoneNode('rightHand'),
   }
-  return { vrm, referencia, misturador, ossos }
+  const montagem = { vrm, referencia, misturador, ossos }
+  montados.set(gltf, montagem)
+  return montagem
 }
 
 export default function Senhora({ migalhas }) {

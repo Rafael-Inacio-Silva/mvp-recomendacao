@@ -2,6 +2,7 @@ import { useMemo, useRef } from 'react'
 import { useFrame, useLoader } from '@react-three/fiber'
 import { AnimationMixer } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { VELOCIDADE } from './Jogador'
 import { alturaDoChao } from './layout'
 import {
   aproximarVelocidade,
@@ -102,7 +103,9 @@ export default function Personagem({ posicao, perfil, visivel }) {
     e.anterior = { x: ponto.x, z: ponto.z }
     e.velocidade = aproximarVelocidade(e.velocidade, medida, ACELERACAO, FRENAGEM, dt)
 
-    const { andar, correr } = passada
+    const { correr } = passada
+    // Até a velocidade de caminhada vale só o passo de andar, em ritmo mais rápido
+    const andar = { ...passada.andar, velocidade: Math.max(passada.andar.velocidade, VELOCIDADE) }
     e.fase = avancarFase(e.fase, e.velocidade, distanciaPorCiclo(e.velocidade, andar, correr), dt)
     acoes.andar.time = tempoDoClipe(e.fase, andar.deslocamento, andar.duracao)
     acoes.correr.time = tempoDoClipe(e.fase, correr.deslocamento, correr.duracao)

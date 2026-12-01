@@ -8,7 +8,9 @@ import { POMBOS, SENHORA } from './layout'
 // Mesmo modelo da personagem, com outras cores e sentado
 const ARQUIVO = '/modelos/personagens/mulher.glb'
 const ALTURA = 1.62
-const CORES = { Shirt: '#8a76b8', Pants: '#4b3d35', Hair: '#cfcac3' }
+const CORES = { Shirt: '#8a76b8', Pants: '#4b3d35', Hair: '#cfcac3', Skin: '#ffe0cf' }
+// Mais larga e mais funda que o modelo original, na mesma altura
+const CORPO = { largura: 1.55, profundidade: 1.5 }
 // Altura do quadril em relação ao chão, com o assento do banco a 0,49 m
 const QUADRIL = 0.43
 // O arremesso: o braço sobe, e as migalhas saem no meio do movimento
@@ -45,7 +47,8 @@ export default function Senhora({ migalhas }) {
     })
     modelo.updateMatrixWorld(true)
     const caixa = new Box3().setFromObject(modelo)
-    modelo.scale.setScalar(ALTURA / (caixa.max.y - caixa.min.y))
+    const escala = ALTURA / (caixa.max.y - caixa.min.y)
+    modelo.scale.set(escala * CORPO.largura, escala, escala * CORPO.profundidade)
 
     const misturador = new AnimationMixer(modelo)
     // A animação começa em pé e senta até os 2 s; o laço usa só o trecho já sentado

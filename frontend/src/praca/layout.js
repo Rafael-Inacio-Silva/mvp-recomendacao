@@ -102,7 +102,8 @@ export const BANCOS = [
 ]
 export const BANCO = { largura: 0.8, comprimento: 2.4 }
 // Senhora sentada no banco do leste, de frente para a fonte, dando migalhas aos pombos
-export const SENHORA = { x: BANCOS[1][0] + 0.02, z: BANCOS[1][1] + 0.55, giro: -Math.PI / 2 }
+// Quadril perto da frente do assento, para as pernas ficarem fora do banco
+export const SENHORA = { x: BANCOS[1][0] - 0.16, z: BANCOS[1][1] + 0.55, giro: -Math.PI / 2 }
 export const POMBOS = { x: BANCOS[1][0] - 1.35, z: BANCOS[1][1] + 0.45, raio: 0.65 }
 
 const caixa = (x, z, largura, comprimento) => ({

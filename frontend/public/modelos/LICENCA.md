@@ -15,7 +15,7 @@ Animações da [Universal Animation Library](https://quaternius.itch.io/universa
 
 | Arquivo | Uso na praça |
 |---|---|
-| `personagens/animacoes.glb` | clipes Idle_Loop, Walk_Formal_Loop, Jog_Fwd_Loop e Sitting_Idle_Loop, aplicados aos personagens VRoid |
+| `personagens/animacoes.glb` | clipes Idle_Loop, Walk_Loop, Jog_Fwd_Loop e Sitting_Idle_Loop, e A_TPose como pose de repouso da conversão, aplicados aos personagens VRoid |
 
 As texturas originais foram separadas dos modelos, para as duas árvores usarem a mesma casca. A geometria e o mapeamento UV não mudaram.
 

@@ -76,6 +76,7 @@ function hierarquiaDoVrm(vrm) {
  * orientação no mundo, corrigida pela diferença entre as poses de repouso (A ou T).
  *
  * origem: modelo com o esqueleto do clipe; mapa: osso de origem -> osso humanoide do VRM.
+ * pose: clipe opcional com a origem em pose de T, usado como repouso no lugar da pose de ligação.
  * O VRM 0.x já deve estar virado para +z (VRMUtils.rotateVRM0).
  */
 export function reanimar({
@@ -86,8 +87,15 @@ export function reanimar({
   quadros = 30,
   noLugar = true,
   nome = clipe.name,
+  pose = null,
 }) {
   const fonte = clone(origem)
+  // Com um clipe de pose em T, a origem fica na mesma pose de repouso do VRM normalizado
+  if (pose) {
+    const posando = new AnimationMixer(fonte)
+    posando.clipAction(pose).play()
+    posando.setTime(0)
+  }
   fonte.updateMatrixWorld(true)
   const ossosDaFonte = {}
   for (const [nomeDoOsso, ossoVrm] of Object.entries(mapa)) {
@@ -118,7 +126,7 @@ export function reanimar({
     repouso[ossoVrm] = noMundoDaOrigem(no).invert()
     ajuste[ossoVrm] = new Quaternion()
     const noVrm = vrm.humanoid.getNormalizedBoneNode(ossoVrm)
-    if (!MEMBROS.test(ossoVrm) || !noVrm) continue
+    if (pose || !MEMBROS.test(ossoVrm) || !noVrm) continue
     const deOrigem = direcao(no, new Vector3())?.applyQuaternion(frente)
     const doVrm = direcao(noVrm, new Vector3())
     if (!deOrigem || !doVrm) continue

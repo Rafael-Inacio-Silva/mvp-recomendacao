@@ -58,6 +58,7 @@ function montar(gltf, animacoes) {
     origem: animacoes.scene,
     clipe: animacoes.animations.find((c) => c.name === 'Sitting_Idle_Loop'),
     mapa: MAPA_UAL,
+    pose: animacoes.animations.find((c) => c.name === 'A_TPose'),
     vrm,
     nome: 'sentada',
   })

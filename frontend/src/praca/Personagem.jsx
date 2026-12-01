@@ -26,7 +26,7 @@ const MODELOS = {
 const arquivoDe = (perfil) =>
   '/modelos/personagens/vroid/' + (MODELOS[perfil] || 'visitante') + '.vrm'
 const ANIMACOES = '/modelos/personagens/animacoes.glb'
-const CLIPES = { parado: 'Idle_Loop', andar: 'Walk_Formal_Loop', correr: 'Jog_Fwd_Loop' }
+const CLIPES = { parado: 'Idle_Loop', andar: 'Walk_Loop', correr: 'Jog_Fwd_Loop' }
 // Acima disso, a mudança de lugar foi um salto, não um passo
 const SALTO = 15
 const ACELERACAO = 9
@@ -49,6 +49,7 @@ function montar(gltf, animacoes) {
       origem: animacoes.scene,
       clipe,
       mapa: MAPA_UAL,
+      pose: animacoes.animations.find((c) => c.name === 'A_TPose'),
       vrm,
       nome: estado,
     })

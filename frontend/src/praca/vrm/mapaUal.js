@@ -1,5 +1,4 @@
 // Ossos da Universal Animation Library (padrão Unreal) -> ossos humanoides do VRM
-// As clavículas ficam de fora: a pose de repouso delas difere da do VRoid e joga os ombros para trás.
 const LADOS = { l: 'left', r: 'right' }
 const DEDOS = { thumb: 'Thumb', index: 'Index', middle: 'Middle', ring: 'Ring', pinky: 'Little' }
 const FALANGES = {
@@ -11,6 +10,7 @@ function mapaDosLados() {
   const mapa = {}
   for (const [s, lado] of Object.entries(LADOS)) {
     Object.assign(mapa, {
+      ['clavicle_' + s]: lado + 'Shoulder',
       ['upperarm_' + s]: lado + 'UpperArm',
       ['lowerarm_' + s]: lado + 'LowerArm',
       ['hand_' + s]: lado + 'Hand',

@@ -1,6 +1,6 @@
 import React, { Suspense } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { FACHADAS } from './layout'
+import { ATENDENTES, FACHADAS } from './layout'
 import CantoDosPombos from './CantoDosPombos'
 import Cenario from './Cenario'
 import Ceu from './Ceu'
@@ -8,6 +8,7 @@ import Fachada from './Fachada'
 import Jogador from './Jogador'
 import Personagem from './Personagem'
 import Totem from './Totem'
+import Atendente from './Atendente'
 
 export default function Cena({ placas, perfil, ...jogador }) {
   return (
@@ -43,6 +44,14 @@ export default function Cena({ placas, perfil, ...jogador }) {
           <Totem key={fachada.id} fachada={fachada} />
         ))}
       </Suspense>
+      {/* Só depois da entrada, para não atrasar a abertura da praça */}
+      {perfil && (
+        <Suspense fallback={null}>
+          {FACHADAS.filter(({ id }) => ATENDENTES[id]).map((fachada) => (
+            <Atendente key={fachada.id} fachada={fachada} posicao={jogador.posicao} />
+          ))}
+        </Suspense>
+      )}
       <CantoDosPombos posicao={jogador.posicao} />
       {/* O modelo só é baixado depois que a pessoa é escolhida */}
       {perfil && (

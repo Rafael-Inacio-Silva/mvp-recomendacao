@@ -1,14 +1,14 @@
 import { useEffect, useRef } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import {
-  ALCANCE_TOTEM,
   CAIXAS,
   CIRCULOS,
   FACHADAS,
   LIMITE,
   RAIO_JOGADOR,
+  alvoProximo,
+  atendente,
   emFrenteAoTotem,
-  totem,
 } from './layout'
 import { resolverColisao } from './colisao'
 import { FORMAS } from './totemFormas'
@@ -56,6 +56,20 @@ function distanciaLivre(pivo, direcao) {
 function diferencaDeAngulo(de, para) {
   const volta = Math.PI * 2
   return ((((para - de + Math.PI) % volta) + volta) % volta) - Math.PI
+}
+
+// Na conversa, o painel ocupa a direita (ou a parte de baixo, com a tela em pé),
+// e a atendente fica no espaço livre
+function enquadrarAtendente(fachada, emPe) {
+  const { x, z, giro } = atendente(fachada)
+  const distancia = emPe ? 1.9 : 1.5
+  const aoLado = emPe ? 0 : 0.55
+  return {
+    x: x + Math.sin(giro) * distancia + Math.cos(giro) * aoLado,
+    z: z + Math.cos(giro) * distancia - Math.sin(giro) * aoLado,
+    giro,
+    altura: emPe ? 0.65 : 1.25,
+  }
 }
 
 // Câmera em terceira pessoa; antes da entrada, gira em volta da fonte
@@ -225,7 +239,9 @@ export default function Jogador({
     camera.position.set(base.x, base.y, base.z)
     camera.rotation.set(inclinacao, giro, 0)
 
-    if (foco) {
+    if (foco?.conversa) {
+      alvoDoZoom.current = enquadrarAtendente(foco, emPe)
+    } else if (foco) {
       // Quanto maior a tela, mais longe a câmera para
       const { tela: visor } = FORMAS[foco.id]
       alvoDoZoom.current = {
@@ -248,11 +264,7 @@ export default function Jogador({
       camera.rotation.set(inclinacao * (1 - t), giro + diferenca * t, 0)
     }
 
-    const proxima = FACHADAS.find((fachada) => {
-      const { x, z } = totem(fachada)
-      return Math.hypot(ponto.x - x, ponto.z - z) < ALCANCE_TOTEM
-    })
-    const id = proxima?.id || null
+    const id = alvoProximo(ponto)
     if (id !== perto.current) {
       perto.current = id
       aoAproximar(id)

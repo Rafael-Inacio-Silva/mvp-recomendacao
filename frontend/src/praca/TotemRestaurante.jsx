@@ -1,7 +1,6 @@
 import React, { useState } from 'react'
 import { casas, fotoProduto } from '../casas'
 import { BotaoItem, ListaDoPedido, Miniatura } from '../ItensDoPedido'
-import Conversa from '../Conversa'
 import { Aviso, Icone } from '../ui'
 import { useConsulta } from '../useConsulta'
 import { usePedido } from '../usePedido'
@@ -154,15 +153,12 @@ function Combina({ loja, carrinho, sugestoes, alterar, verTodas }) {
 // O pedido inteiro acontece no totem, com as mesmas consultas da página da loja
 export default function TotemRestaurante({ loja, fechar }) {
   const [aba, setAba] = useState('cardapio')
-  const [lojas, repetirLojas] = useConsulta('lojas')
   const [menu, recarregarMenu] = useConsulta('lojas/' + loja + '/cardapio')
   const { carrinho, alterar, sugestoes, repetirSugestoes } = usePedido(loja, true)
   const casa = casas[loja]
-  const dados = lojas.dados?.find((l) => l.loja === loja)
   const abas = [
     ['cardapio', 'prato', 'Cardápio'],
     ['pedido', 'sacola', 'Meu pedido (' + carrinho.length + ')'],
-    ['atendente', 'conversa', dados?.atendente || 'Atendente'],
   ]
 
   return (
@@ -192,7 +188,7 @@ export default function TotemRestaurante({ loja, fechar }) {
         </>
       }
     >
-      {/* As seções ficam montadas, para manter o filtro e a conversa ao trocar de aba */}
+      {/* As seções ficam montadas, para manter o filtro ao trocar de aba */}
       <div className="corpoTotem" hidden={aba !== 'cardapio'}>
         <Menu
           loja={loja}
@@ -210,10 +206,6 @@ export default function TotemRestaurante({ loja, fechar }) {
           sugestoes={sugestoes}
           repetir={repetirSugestoes}
         />
-      </div>
-      <div className="corpoTotem conversaTotem" hidden={aba !== 'atendente'}>
-        {lojas.erro && <Aviso texto={lojas.erro} repetir={repetirLojas} />}
-        {dados && <Conversa loja={dados} casa={casa} ativa={aba === 'atendente'} />}
       </div>
     </Painel>
   )

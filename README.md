@@ -409,7 +409,7 @@ npm ci
 npm run dev
 ```
 
-Abra [o site local](http://127.0.0.1:5173/): o site é a **praça virtual da FoodVille**, em 3D. O cardápio, o pedido e o chat das lojas ficam nos totens da praça.
+Abra [o site local](http://127.0.0.1:5173/): o site é a **praça virtual da FoodVille**, em 3D. O cardápio e o pedido ficam nos totens da praça, e o chat de cada loja é uma conversa com a atendente ao lado do totem.
 
 #### Praça virtual
 
@@ -427,7 +427,7 @@ Ao lado de cada entrada há um **totem**. Ao usá-lo, a câmera se aproxima e a 
 
 | Totem | O que a tela oferece |
 |---|---|
-| Sabor na Mesa | cardápio com fotos, a faixa de sugestões ("Combina com seu pedido" quando vem de uma regra de associação; "Mais pedidos da casa" quando não há regra), o pedido e o chat da loja mexicana |
+| Sabor na Mesa | cardápio com fotos, a faixa de sugestões ("Combina com seu pedido" quando vem de uma regra de associação; "Mais pedidos da casa" quando não há regra), e o pedido da loja mexicana |
 | Casa Masala | o mesmo para a loja indiana |
 | Shopping | as recomendações (`POST /api/praca/recomendacoes`), com os grupos, as notas, os pontos, o motivo de cada restaurante e a seção de gosto parecido; nas indicações das duas lojas, um botão leva ao totem delas |
 | Clube FoodVille | a lista de cupons (`GET /api/cupons`), com uma mensagem enquanto não houver nenhum |
@@ -436,6 +436,8 @@ Cada totem tem moldura e publicidade próprias em `frontend/public/texturas/tote
 
 
 #### Lojas
+
+Ao lado do totem de cada restaurante há uma atendente (**Lupe** na Sabor na Mesa e **Maya** na Casa Masala). Perto dela, aperte `E` ou use o botão para abrir o chat da loja: a câmera enquadra a atendente, e a conversa aparece à direita (embaixo, com a tela em pé).
 
 No totem da loja, adicione um prato: a faixa de sugestões é atualizada com as frases enviadas pela API a cada item adicionado ou removido. Cada loja guarda o pedido e a conversa na sessão da aba, por pessoa. **Nova conversa** limpa o histórico daquela loja. A chave da OpenAI fica apenas no backend.
 
@@ -462,8 +464,9 @@ O site é feito em React com Vite, com um componente por arquivo em `frontend/sr
 | `useSons.js` | som ambiente, da fonte e dos pombos, somados, cada um mais alto perto da sua origem |
 | `layout.js`, `colisao.js` | posições dos objetos e colisão no plano do chão |
 | `Totem.jsx`, `totemFormas.js`, `temas.js` | totens na praça e a tela de descanso |
+| `Atendente.jsx`, `PainelAtendente.jsx` | atendentes dos restaurantes e o chat aberto ao falar com elas |
 | `TotemRestaurante.jsx`, `PainelShopping.jsx`, `PainelClube.jsx`, `Painel.jsx` | telas ampliadas dos totens e a moldura comum |
-| `../usePedido.js`, `../useSessao.js`, `../Conversa.jsx`, `../ItensDoPedido.jsx`, `../casas.js` | pedido, conversa, itens e textos das lojas usados nos totens |
+| `../usePedido.js`, `../useSessao.js`, `../Conversa.jsx`, `../ItensDoPedido.jsx`, `../casas.js` | pedido, conversa, itens e textos das lojas usados nos totens e no chat |
 | `QuemEVoce.jsx`, `Retrato.jsx`, `avatares.js`, `../perfil.js` | escolha da pessoa, fotos e perfil ativo |
 | `placas.js`, `useRecomendacoes.js`, `formato.js` | dados das moedas, consulta de recomendações e formato dos números |
 

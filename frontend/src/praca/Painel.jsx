@@ -2,8 +2,17 @@ import React, { useEffect, useRef } from 'react'
 import { Icone } from '../ui'
 import { TEMAS } from './temas'
 
-// Tela do totem ampliada sobre a praça; Esc ou o botão fecham
-export default function Painel({ loja, titulo, subtitulo, fechar, rodape, children }) {
+// Tela do totem ou da conversa sobre a praça; Esc ou o botão fecham
+export default function Painel({
+  loja,
+  titulo,
+  subtitulo,
+  rotulo,
+  classe = '',
+  fechar,
+  rodape,
+  children,
+}) {
   const janela = useRef(null)
   const tema = TEMAS[loja]
   useEffect(() => {
@@ -13,7 +22,7 @@ export default function Painel({ loja, titulo, subtitulo, fechar, rodape, childr
   return (
     <dialog
       ref={janela}
-      className={'totem ' + loja}
+      className={'totem ' + loja + ' ' + classe}
       style={{
         '--tema': tema.cor,
         '--tema-escuro': tema.escuro,
@@ -21,7 +30,7 @@ export default function Painel({ loja, titulo, subtitulo, fechar, rodape, childr
         '--filete': tema.filete,
       }}
       onClose={fechar}
-      aria-label={'Totem ' + (titulo || tema.titulo)}
+      aria-label={rotulo || 'Totem ' + (titulo || tema.titulo)}
     >
       <div className="telaTotem">
         <header>
@@ -32,7 +41,7 @@ export default function Painel({ loja, titulo, subtitulo, fechar, rodape, childr
           <button
             className="fechar"
             onClick={() => janela.current.close()}
-            aria-label="Fechar o totem"
+            aria-label={rotulo ? 'Encerrar a conversa' : 'Fechar o totem'}
           >
             <Icone nome="remover" />
           </button>

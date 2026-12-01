@@ -55,8 +55,12 @@ export const TOTENS = {
 export const ALCANCE_TOTEM = 2.6
 
 // Posição do totem no mundo; o giro é a direção para onde a tela aponta
-export function totem({ id, eixo, giro }) {
-  const lugar = TOTENS[id]
+export function totem(fachada) {
+  return noMundo(fachada, TOTENS[fachada.id])
+}
+
+// Coordenadas da fachada -> mundo
+function noMundo({ eixo, giro }, lugar) {
   const [x, z] = noEixo(eixo, FACHADA.distancia)
   const seno = Math.sin(giro)
   const cosseno = Math.cos(giro)
@@ -65,6 +69,35 @@ export function totem({ id, eixo, giro }) {
     z: z - lugar.x * seno + lugar.z * cosseno,
     giro: giro + lugar.giro,
   }
+}
+
+// Atendente de cada restaurante, em pé do outro lado do totem, em coordenadas da fachada
+export const ATENDENTES = {
+  mexicano: { nome: 'Lupe', modelo: 'cliente_mexicano' },
+  indiano: { nome: 'Maya', modelo: 'cliente_indiano' },
+}
+const LUGAR_DO_ATENDENTE = { x: 3.55, z: 3.2, giro: -0.3, raio: 0.35 }
+export const ALCANCE_ATENDENTE = 2
+
+// Posição e direção do atendente no mundo
+export function atendente(fachada) {
+  return noMundo(fachada, LUGAR_DO_ATENDENTE)
+}
+
+// O que está ao alcance: o id do totem ou 'chat:<loja>'; entre os dois, vale o mais próximo
+export function alvoProximo(ponto) {
+  let melhor = null
+  for (const fachada of FACHADAS) {
+    const opcoes = [[fachada.id, totem(fachada), ALCANCE_TOTEM]]
+    if (ATENDENTES[fachada.id])
+      opcoes.push(['chat:' + fachada.id, atendente(fachada), ALCANCE_ATENDENTE])
+    for (const [id, lugar, alcance] of opcoes) {
+      const distancia = Math.hypot(ponto.x - lugar.x, ponto.z - lugar.z)
+      if (distancia < alcance && (!melhor || distancia < melhor.distancia))
+        melhor = { id, distancia }
+    }
+  }
+  return melhor?.id || null
 }
 
 // Lugar de quem olha a tela de frente, à distância pedida
@@ -139,6 +172,10 @@ export const CIRCULOS = [
   // Pés da senhora, que passam da frente do banco
   { x: SENHORA.x - 0.5, z: SENHORA.z, raio: 0.3 },
   ...POSTES.map(([x, z]) => ({ x, z, raio: 0.22 })),
+  ...FACHADAS.filter(({ id }) => ATENDENTES[id]).map((fachada) => ({
+    ...atendente(fachada),
+    raio: LUGAR_DO_ATENDENTE.raio,
+  })),
   ...MESAS.map(([x, z]) => ({ x, z, raio: 1.05 })),
   ...FACHADAS.filter(({ id }) => TOTENS[id].raio).map((fachada) => ({
     ...totem(fachada),

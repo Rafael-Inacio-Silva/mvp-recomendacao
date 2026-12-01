@@ -33,6 +33,8 @@ Personagens de quem joga, do pacote [VRoid Studio CC0 models](https://opengamear
 | `visitante.vrm` | AvatarSample_G | Visitante |
 | `senhora.vrm` | Base_Female | senhora do banco (cabelo e roupa recoloridos no código) |
 
+As atendentes dos restaurantes usam cópias de `cliente_mexicano.vrm` (Lupe) e `cliente_indiano.vrm` (Maya), com a gravata escurecida no código.
+
 ## Texturas das árvores
 
 Criadas para a praça no lugar das originais, em 1K, no formato webp.

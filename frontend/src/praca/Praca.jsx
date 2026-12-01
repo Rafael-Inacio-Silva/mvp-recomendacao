@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { gravarSessao, lerSessao } from '../api'
 import { useConsulta } from '../useConsulta'
 import { Aviso, LogoFoodVille } from '../ui'
-import { emFrenteAoTotem, FACHADAS, INICIO } from './layout'
+import { ATENDENTES, emFrenteAoTotem, FACHADAS, INICIO } from './layout'
 import { montarPlacas } from './placas'
 import { useRecomendacoes } from './useRecomendacoes'
 import Cena from './Cena'
@@ -10,6 +10,7 @@ import Joystick from './Joystick'
 import PainelClube from './PainelClube'
 import PainelShopping from './PainelShopping'
 import TotemRestaurante from './TotemRestaurante'
+import PainelAtendente from './PainelAtendente'
 import { montarElenco, nomeDe } from './avatares'
 import QuemEVoce from './QuemEVoce'
 import { useSons } from './useSons'
@@ -157,10 +158,21 @@ export default function Praca() {
     [exemplos, repetirExemplos],
     [lojas, repetirLojas],
   ].filter(([estado]) => estado.erro)
-  const fachadaPerto = FACHADAS.find((f) => f.id === perto)
+  // 'chat:<loja>' é a conversa com a atendente; os demais ids são os totens
+  const lojaDe = (id) => id?.replace('chat:', '')
+  const conversaCom = aberto?.startsWith('chat:') ? lojaDe(aberto) : null
+  const fachadaPerto = FACHADAS.find((f) => f.id === lojaDe(perto))
   const preposicao = RESTAURANTES.includes(perto) ? 'da' : 'do'
-  const acao = (toque ? 'Usar' : 'Aperte E para usar') + ' o totem ' + preposicao
-  const fachadaAberta = FACHADAS.find((f) => f.id === aberto) || null
+  const acao = perto?.startsWith('chat:')
+    ? (toque ? 'Conversar' : 'Aperte E para conversar') + ' com ' + ATENDENTES[lojaDe(perto)].nome
+    : (toque ? 'Usar' : 'Aperte E para usar') + ' o totem ' + preposicao + ' ' + fachadaPerto?.nome
+  // O foco leva a câmera até o totem ou até a atendente
+  const fachadaDoFoco = FACHADAS.find((f) => f.id === lojaDe(aberto))
+  const focoDaConversa = useMemo(
+    () => conversaCom && { ...FACHADAS.find((f) => f.id === conversaCom), conversa: true },
+    [conversaCom],
+  )
+  const fachadaAberta = focoDaConversa || fachadaDoFoco || null
 
   return (
     <main className="praca">
@@ -203,13 +215,11 @@ export default function Praca() {
           {fachadaPerto && !aberto && !saindo && (
             <button className="interagir" onClick={interagir}>
               <kbd>E</kbd>
-              {acao} {fachadaPerto.nome}
+              {acao}
             </button>
           )}
           {!toque && !aberto && (
-            <p className="ajudaPraca">
-              Arraste para olhar · WASD anda · Shift corre · E usa o totem
-            </p>
+            <p className="ajudaPraca">Arraste para olhar · WASD anda · Shift corre · E interage</p>
           )}
           {toque && <Joystick joystick={joystick} />}
         </>
@@ -217,6 +227,9 @@ export default function Praca() {
 
       {RESTAURANTES.includes(aberto) && (
         <TotemRestaurante key={aberto} loja={aberto} fechar={() => setAberto(null)} />
+      )}
+      {conversaCom && (
+        <PainelAtendente key={aberto} loja={conversaCom} fechar={() => setAberto(null)} />
       )}
       {aberto === 'shopping' && (
         <PainelShopping

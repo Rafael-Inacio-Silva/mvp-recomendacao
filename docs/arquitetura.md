@@ -117,7 +117,7 @@ mvp-recomendacao/
 │       ├── main.jsx             # abre a praça
 │       ├── praca/               # praça virtual em 3D: cena, movimento, colisão e totens
 │       │   └── vrm/             # personagens VRoid: animações convertidas e passada sem deslize
-│       ├── Conversa.jsx         # conversa com a assistente, no totem da loja
+│       ├── Conversa.jsx         # conversa com a assistente, aberta ao falar com a atendente da loja
 │       ├── ItensDoPedido.jsx    # itens e sugestões do pedido, no totem da loja
 │       ├── usePedido.js         # pedido de cada loja, por pessoa
 │       ├── api.js               # chamadas à API, repetidas enquanto o servidor acorda

@@ -92,7 +92,16 @@ export function analisarPassada(
   }
   const deslocamento = duracao > 0 ? melhor.t / duracao : 0
 
-  return { velocidade, distanciaPorCiclo: velocidade * duracao, deslocamento, duracao }
+  // Distância acumulada desde o contato esquerdo. Inverter esta tabela sincroniza
+  // o apoio mesmo nos trechos em que o pé recua mais devagar dentro do ciclo.
+  const inicio = Math.round(deslocamento * n)
+  const percurso = [0]
+  for (let i = 0; i < n; i++) {
+    // Atenua variações bruscas na troca de apoio, preservando a distância total.
+    const local = 0.7 * velocidade + 0.3 * curva[(inicio + i) % n]
+    percurso.push(percurso[i] + local * passo)
+  }
+  return { velocidade, distanciaPorCiclo: velocidade * duracao, deslocamento, duracao, percurso }
 }
 
 // Preenche os valores nulos entre os vizinhos conhecidos, considerando o ciclo fechado
@@ -111,4 +120,20 @@ export function preencherLacunas(valores) {
     }
   }
   return valores
+}
+
+export function faseDoApoio(fase, passada) {
+  const { percurso, deslocamento, distanciaPorCiclo } = passada
+  if (!distanciaPorCiclo) return (fase + deslocamento) % 1
+  const alvo = fase * distanciaPorCiclo
+  let baixo = 0
+  let alto = percurso.length - 1
+  while (alto - baixo > 1) {
+    const meio = (baixo + alto) >>> 1
+    if (percurso[meio] <= alvo) baixo = meio
+    else alto = meio
+  }
+  const intervalo = percurso[alto] - percurso[baixo]
+  const fracao = intervalo ? (alvo - percurso[baixo]) / intervalo : 0
+  return (deslocamento + (baixo + fracao) / (percurso.length - 1)) % 1
 }

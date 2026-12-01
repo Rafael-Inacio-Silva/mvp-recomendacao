@@ -14,8 +14,8 @@ import { resolverColisao } from './colisao'
 import { FORMAS } from './totemFormas'
 
 // A animação acompanha a distância percorrida, então os pés não deslizam em nenhuma das duas
-export const VELOCIDADE = 1.78
-const CORRIDA = 3.69
+export const VELOCIDADE = 1.5
+export const CORRIDA = 4.5
 const GIRO_TECLADO = 1.8
 // Câmera atrás da personagem, mirando a altura do pescoço
 const DISTANCIA_CAMERA = 3.6
@@ -87,6 +87,7 @@ export default function Jogador({
   const emPe = useThree((estado) => estado.size.width < estado.size.height)
   const teclas = useRef(new Set())
   const olhar = useRef({ giro: posicao.current.giro, inclinacao: INCLINACAO.inicial })
+  const marcha = useRef({ x: 0, z: 0 })
   const recuo = useRef(DISTANCIA_CAMERA)
   const perto = useRef(null)
   const tempo = useRef(0)
@@ -102,6 +103,7 @@ export default function Jogador({
   // Depois de um salto, olha na direção do novo lugar
   useEffect(() => {
     if (!teleporte) return
+    marcha.current = { x: 0, z: 0 }
     olhar.current = { giro: posicao.current.giro, inclinacao: INCLINACAO.inicial }
     posicao.current.rumo = posicao.current.giro
     zoom.current = 0
@@ -114,7 +116,10 @@ export default function Jogador({
   }, [camera, emPe])
 
   useEffect(() => {
-    if (pausado || !entrou) teclas.current.clear()
+    if (pausado || !entrou) {
+      teclas.current.clear()
+      marcha.current = { x: 0, z: 0 }
+    }
   }, [pausado, entrou])
 
   useEffect(() => {
@@ -197,22 +202,39 @@ export default function Jogador({
       frente += joystick.current.frente
       lado += joystick.current.lado
       const tamanho = Math.hypot(frente, lado)
-      if (tamanho > 0.05) {
-        // Na diagonal, a velocidade não soma
-        const escala = 1 / Math.max(1, tamanho)
-        const correndo = aperta('ShiftLeft', 'ShiftRight')
-        const avanco = (correndo ? CORRIDA : VELOCIDADE) * passo * escala
-        const seno = Math.sin(olhar.current.giro)
-        const cosseno = Math.cos(olhar.current.giro)
-        const dx = -seno * frente + cosseno * lado
-        const dz = -cosseno * frente - seno * lado
-        ponto.x += dx * avanco
-        ponto.z += dz * avanco
-        resolverColisao(ponto, MUNDO)
-        // A personagem vira aos poucos para o lado em que anda
-        const rumo = Math.atan2(-dx, -dz)
-        ponto.rumo += diferencaDeAngulo(ponto.rumo, rumo) * Math.min(1, passo * VIRADA)
-        ponto.movimento = correndo ? 'correr' : 'andar'
+      const correndo = aperta('ShiftLeft', 'ShiftRight')
+      const limite = correndo ? CORRIDA : (ponto.velocidadeDeCaminhada ?? VELOCIDADE)
+      const escala = tamanho > 0.05 ? limite / Math.max(1, tamanho) : 0
+      const seno = Math.sin(olhar.current.giro)
+      const cosseno = Math.cos(olhar.current.giro)
+      const alvoX = (-seno * frente + cosseno * lado) * escala
+      const alvoZ = (-cosseno * frente - seno * lado) * escala
+      const v = marcha.current
+      // Preserva o tempo de movimento em quadros lentos e verifica colisões a cada subpasso.
+      const tempoMovimento = Math.min(delta, 0.25)
+      const partes = Math.max(1, Math.ceil(tempoMovimento / 0.025))
+      const intervalo = tempoMovimento / partes
+      for (let i = 0; i < partes; i++) {
+        const diferenca = Math.hypot(alvoX - v.x, alvoZ - v.z)
+        const freando = Math.hypot(alvoX, alvoZ) < Math.hypot(v.x, v.z)
+        const ganho = diferenca
+          ? Math.min(1, ((limite / (freando ? 0.22 : 0.35)) * intervalo) / diferenca)
+          : 1
+        v.x += (alvoX - v.x) * ganho
+        v.z += (alvoZ - v.z) * ganho
+        if (v.x || v.z) {
+          const x = ponto.x
+          const z = ponto.z
+          ponto.x += v.x * intervalo
+          ponto.z += v.z * intervalo
+          resolverColisao(ponto, MUNDO)
+          // A personagem vira aos poucos para o lado em que anda
+          const dx = ponto.x - x
+          const dz = ponto.z - z
+          const rumo = Math.hypot(dx, dz) > 0.00001 ? Math.atan2(-dx, -dz) : ponto.rumo
+          ponto.rumo += diferencaDeAngulo(ponto.rumo, rumo) * Math.min(1, intervalo * VIRADA)
+          if (Math.hypot(dx, dz) > 0.00001) ponto.movimento = correndo ? 'correr' : 'andar'
+        }
       }
     }
 
@@ -269,7 +291,7 @@ export default function Jogador({
       perto.current = id
       aoAproximar(id)
     }
-  })
+  }, -1)
 
   return null
 }

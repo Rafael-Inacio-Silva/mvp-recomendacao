@@ -12,9 +12,17 @@
 |---|---|---|
 | ![Tela de escolha entre cinco pessoas, cada uma com o próprio histórico](docs/imagens/entrada.jpg) | ![Totem da Sabor na Mesa com o cardápio e a faixa Combina com seu pedido](docs/imagens/cardapio.jpg) | ![Aba Meu pedido com as sugestões e a frase de cada uma](docs/imagens/pedido.jpg) |
 
-| Conversa com a atendente | Recomendação no Shopping | Senhora e pombos |
-|---|---|---|
-| ![A atendente Lupe ao lado do chat da Sabor na Mesa](docs/imagens/atendente.jpg) | ![Painel do Shopping com os grupos Peça de novo e Você pode gostar](docs/imagens/shopping.jpg) | ![Senhora sentada no banco jogando migalhas aos pombos](docs/imagens/banco.jpg) |
+**Conversa com Lupe na Sabor na Mesa**
+
+![Lupe ao lado do painel de conversa do restaurante mexicano](docs/imagens/atendente.jpg)
+
+**O banco junto à fonte**
+
+![Murilo se aproxima do homem grisalho sentado no banco com o pão e os pombos](docs/imagens/banco.jpg)
+
+**Recomendação no Shopping**
+
+![Painel do Shopping com os grupos Peça de novo e Você pode gostar](docs/imagens/shopping.jpg)
 
 Projeto preparado para a entrevista a partir de um cenário fictício. Restaurantes de São Paulo pedem à FoodVille, plataforma fictícia de delivery, um MVP que recomende itens com base no carrinho do delivery, usando regras de associação calculadas a partir dos pedidos. Como diferencial, a FoodVille propõe um assistente de conversa, que tira dúvidas do cliente sobre o cardápio, as combinações de itens e a loja. A área de produto da própria FoodVille também pede a recomendação personalizada de restaurantes para a sua praça virtual, a partir do histórico de pedidos: Peça de novo, Você pode gostar (filtragem colaborativa item-item) e Populares na sua região, com nota ponderada no estilo IMDb ([Praça virtual](#praça-virtual-recomendação-de-restaurantes)).
 
@@ -427,7 +435,7 @@ Ao abrir ou recarregar a página, a tela **"Quem é você?"** aparece com a pra�
 
 Cada pessoa fica no próprio bairro, mostrado no topo e usado nos populares da região; o visitante fica em Pinheiros. Sobre os dois restaurantes gira uma moeda com a nota e o número de pedidos (a base não tem a quantidade de avaliações), com uma segunda moeda quando há cupom; sobre o clube gira um cupom. O Shopping não tem placa de nota.
 
-No banco do leste, uma senhora joga migalhas aos pombos, que se afastam de quem chega perto. A praça tem som ambiente, e a fonte e os pombos ficam mais altos perto de cada um.
+No banco do leste, um homem grisalho joga migalhas aos pombos, que se afastam de quem chega perto. A praça tem som ambiente, e a fonte e os pombos ficam mais altos perto de cada um.
 
 Ao lado de cada entrada há um **totem**. Ao usá-lo, a câmera se aproxima e a tela se amplia sobre a praça; `Esc` ou o botão de fechar voltam à caminhada. No celular, a tela ocupa o visor inteiro. Toda a escolha acontece no totem:
 
